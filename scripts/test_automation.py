@@ -18,6 +18,15 @@ class Base(unittest.TestCase):
         self.tmp = tempfile.mkdtemp()
         C.DATA = os.path.join(self.tmp, 'data')
         shutil.copytree(REAL_DATA, C.DATA, ignore=shutil.ignore_patterns('inbox'))
+        # Isolate synthetic automation tests from live extracted rows in data/programmes/ and data/pipeline_state.json
+        pdir = os.path.join(C.DATA, 'programmes')
+        if os.path.isdir(pdir):
+            for fn in os.listdir(pdir):
+                if fn.endswith('.json') and fn[:-5].isdigit():
+                    yr = int(fn[:-5])
+                    C.save(os.path.join(pdir, fn), {'schemaVersion': 1, 'intakeYear': yr, 'programmes': []})
+        if os.path.exists(C.path('pipeline_state.json')):
+            os.remove(C.path('pipeline_state.json'))
         os.environ['MZ_TODAY'] = '2026-11-26'
         md.OUT = os.path.join(self.tmp, 'reports', 'attention.md')
         md.REPORT = os.path.join(self.tmp, 'reports', 'pipeline_report.md')
