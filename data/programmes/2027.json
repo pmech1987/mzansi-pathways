@@ -1,6 +1,605 @@
 {
  "schemaVersion": 3,
  "intakeYear": 2027,
- "notice": "Empty on purpose. Add rows via scripts/csv_to_programmes_json.py after checking each against the official prospectus.",
- "programmes": []
+ "notice": "Rows with autoChecks were read from the official prospectus by scripts/run_pipeline.py and checked by independent passes. Rows without autoChecks were entered by a person.",
+ "programmes": [
+  {
+   "id": "ukzn_ba_philosophy_politics_and_law_2027",
+   "institutionId": "ukzn",
+   "intakeYear": 2027,
+   "name": "BA (Philosophy, Politics and Law)",
+   "route": "University",
+   "nqf": 7,
+   "minAps": 30,
+   "requiresSelection": false,
+   "subjectRequirements": [],
+   "funding": [],
+   "officialUrl": "https://saa.ukzn.ac.za/wp-content/uploads/2026/08/Undergrad-2027-Final.pdf#page=119",
+   "sourceDoc": "UKZN Prospectus 2027",
+   "lastVerifiedAt": "2026-11-28",
+   "verificationStatus": "pending_review",
+   "sourcePage": "p. 119",
+   "autoChecks": [
+    {
+     "type": "official_domain",
+     "ok": true,
+     "detail": "https://saa.ukzn.ac.za/wp-content/uploads/2026/08/Undergrad-2027-Final.pdf"
+    },
+    {
+     "type": "document_hash_recorded",
+     "ok": true,
+     "detail": "6229f301c880"
+    },
+    {
+     "type": "year_match",
+     "ok": true,
+     "detail": "intake year 2027 found in the document"
+    },
+    {
+     "type": "evidence_on_page",
+     "ok": true,
+     "detail": "p.119"
+    },
+    {
+     "type": "numbers_in_evidence",
+     "ok": true,
+     "detail": "APS 30"
+    },
+    {
+     "type": "aps_scale",
+     "ok": true,
+     "detail": "APS 30, scale max 100"
+    },
+    {
+     "type": "mark_range",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "type": "nqf_consistent",
+     "ok": true,
+     "detail": "doc None vs expected 7"
+    },
+    {
+     "type": "no_conflict_in_document",
+     "ok": true,
+     "detail": "APS values [30.0]"
+    },
+    {
+     "type": "second_engine_agrees",
+     "ok": true,
+     "detail": "pypdf vs pdftotext"
+    },
+    {
+     "type": "second_extractor_agrees",
+     "ok": true,
+     "detail": "AI reading matches"
+    },
+    {
+     "type": "year_on_year_plausible",
+     "ok": true,
+     "detail": "previous None"
+    },
+    {
+     "type": "catalogue_plausible",
+     "ok": true,
+     "detail": "no comparable catalogue row"
+    },
+    {
+     "type": "requirements_fully_read",
+     "ok": true,
+     "detail": "every requirement line was understood"
+    },
+    {
+     "type": "seen_in_repeat_runs",
+     "ok": false,
+     "detail": "seen 1 of 2 needed runs"
+    }
+   ],
+   "evidenceSha": "255f87a72aac6ca8",
+   "docSha256": "6229f301c8802201e347038f151f4955b672a03e7f74fcebfdb2c02d8d93d6d7",
+   "readVia": "text"
+  },
+  {
+   "id": "ukzn_ba_in_music_foundation_for_more_information_2027",
+   "institutionId": "ukzn",
+   "intakeYear": 2027,
+   "name": "BA in Music Foundation                                FOR MORE INFORMATION, CONTACT",
+   "route": "University",
+   "nqf": 7,
+   "minAps": 26,
+   "requiresSelection": false,
+   "subjectRequirements": [],
+   "funding": [],
+   "officialUrl": "https://saa.ukzn.ac.za/wp-content/uploads/2026/08/Undergrad-2027-Final.pdf#page=39",
+   "sourceDoc": "UKZN Prospectus 2027",
+   "lastVerifiedAt": "2026-11-28",
+   "verificationStatus": "pending_review",
+   "sourcePage": "p. 39",
+   "autoChecks": [
+    {
+     "type": "official_domain",
+     "ok": true,
+     "detail": "https://saa.ukzn.ac.za/wp-content/uploads/2026/08/Undergrad-2027-Final.pdf"
+    },
+    {
+     "type": "document_hash_recorded",
+     "ok": true,
+     "detail": "6229f301c880"
+    },
+    {
+     "type": "year_match",
+     "ok": true,
+     "detail": "intake year 2027 found in the document"
+    },
+    {
+     "type": "evidence_on_page",
+     "ok": true,
+     "detail": "p.39"
+    },
+    {
+     "type": "numbers_in_evidence",
+     "ok": true,
+     "detail": "APS 26"
+    },
+    {
+     "type": "aps_scale",
+     "ok": true,
+     "detail": "APS 26, scale max 100"
+    },
+    {
+     "type": "mark_range",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "type": "nqf_consistent",
+     "ok": true,
+     "detail": "doc None vs expected 7"
+    },
+    {
+     "type": "no_conflict_in_document",
+     "ok": true,
+     "detail": "APS values [26.0]"
+    },
+    {
+     "type": "second_engine_agrees",
+     "ok": false,
+     "detail": "pypdf vs pdftotext"
+    },
+    {
+     "type": "second_extractor_agrees",
+     "ok": false,
+     "detail": "AI reading found no matching row"
+    },
+    {
+     "type": "year_on_year_plausible",
+     "ok": true,
+     "detail": "previous None"
+    },
+    {
+     "type": "catalogue_plausible",
+     "ok": true,
+     "detail": "no comparable catalogue row"
+    },
+    {
+     "type": "requirements_fully_read",
+     "ok": true,
+     "detail": "every requirement line was understood"
+    },
+    {
+     "type": "seen_in_repeat_runs",
+     "ok": false,
+     "detail": "seen 1 of 2 needed runs"
+    }
+   ],
+   "evidenceSha": "17797340241b6785",
+   "docSha256": "6229f301c8802201e347038f151f4955b672a03e7f74fcebfdb2c02d8d93d6d7",
+   "readVia": "text"
+  },
+  {
+   "id": "ukzn_bachelor_of_audiology_and_treatment_of_spee_2027",
+   "institutionId": "ukzn",
+   "intakeYear": 2027,
+   "name": "Bachelor of Audiology                            and treatment of speech sound system",
+   "route": "University",
+   "nqf": 7,
+   "minAps": 30,
+   "requiresSelection": false,
+   "subjectRequirements": [],
+   "funding": [],
+   "officialUrl": "https://saa.ukzn.ac.za/wp-content/uploads/2026/08/Undergrad-2027-Final.pdf#page=106",
+   "sourceDoc": "UKZN Prospectus 2027",
+   "lastVerifiedAt": "2026-11-28",
+   "verificationStatus": "pending_review",
+   "sourcePage": "p. 106",
+   "autoChecks": [
+    {
+     "type": "official_domain",
+     "ok": true,
+     "detail": "https://saa.ukzn.ac.za/wp-content/uploads/2026/08/Undergrad-2027-Final.pdf"
+    },
+    {
+     "type": "document_hash_recorded",
+     "ok": true,
+     "detail": "6229f301c880"
+    },
+    {
+     "type": "year_match",
+     "ok": true,
+     "detail": "intake year 2027 found in the document"
+    },
+    {
+     "type": "evidence_on_page",
+     "ok": true,
+     "detail": "p.106"
+    },
+    {
+     "type": "numbers_in_evidence",
+     "ok": true,
+     "detail": "APS 30"
+    },
+    {
+     "type": "aps_scale",
+     "ok": true,
+     "detail": "APS 30, scale max 100"
+    },
+    {
+     "type": "mark_range",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "type": "nqf_consistent",
+     "ok": true,
+     "detail": "doc None vs expected 7"
+    },
+    {
+     "type": "no_conflict_in_document",
+     "ok": true,
+     "detail": "APS values [30.0]"
+    },
+    {
+     "type": "second_engine_agrees",
+     "ok": false,
+     "detail": "pypdf vs pdftotext"
+    },
+    {
+     "type": "second_extractor_agrees",
+     "ok": false,
+     "detail": "AI reading postponed: daily AI limit reached, it will be read on a later run"
+    },
+    {
+     "type": "year_on_year_plausible",
+     "ok": true,
+     "detail": "previous None"
+    },
+    {
+     "type": "catalogue_plausible",
+     "ok": true,
+     "detail": "no comparable catalogue row"
+    },
+    {
+     "type": "requirements_fully_read",
+     "ok": true,
+     "detail": "every requirement line was understood"
+    },
+    {
+     "type": "seen_in_repeat_runs",
+     "ok": false,
+     "detail": "seen 1 of 2 needed runs"
+    }
+   ],
+   "evidenceSha": "ff12979b2485dab6",
+   "docSha256": "6229f301c8802201e347038f151f4955b672a03e7f74fcebfdb2c02d8d93d6d7",
+   "readVia": "text"
+  },
+  {
+   "id": "ukzn_bachelor_of_commerce_in_accounting_2027",
+   "institutionId": "ukzn",
+   "intakeYear": 2027,
+   "name": "Bachelor of Commerce in Accounting",
+   "route": "University",
+   "nqf": 7,
+   "minAps": 32,
+   "requiresSelection": false,
+   "subjectRequirements": [
+    {
+     "anyOf": [
+      "Mathematics"
+     ],
+     "minMark": 60
+    }
+   ],
+   "funding": [],
+   "officialUrl": "https://saa.ukzn.ac.za/wp-content/uploads/2026/08/Undergrad-2027-Final.pdf#page=130",
+   "sourceDoc": "UKZN Prospectus 2027",
+   "lastVerifiedAt": "2026-11-28",
+   "verificationStatus": "pending_review",
+   "sourcePage": "p. 130",
+   "autoChecks": [
+    {
+     "type": "official_domain",
+     "ok": true,
+     "detail": "https://saa.ukzn.ac.za/wp-content/uploads/2026/08/Undergrad-2027-Final.pdf"
+    },
+    {
+     "type": "document_hash_recorded",
+     "ok": true,
+     "detail": "6229f301c880"
+    },
+    {
+     "type": "year_match",
+     "ok": true,
+     "detail": "intake year 2027 found in the document"
+    },
+    {
+     "type": "evidence_on_page",
+     "ok": true,
+     "detail": "p.130"
+    },
+    {
+     "type": "numbers_in_evidence",
+     "ok": true,
+     "detail": "APS 32"
+    },
+    {
+     "type": "aps_scale",
+     "ok": true,
+     "detail": "APS 32, scale max 100"
+    },
+    {
+     "type": "mark_range",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "type": "nqf_consistent",
+     "ok": true,
+     "detail": "doc None vs expected 7"
+    },
+    {
+     "type": "no_conflict_in_document",
+     "ok": true,
+     "detail": "APS values [32.0]"
+    },
+    {
+     "type": "second_engine_agrees",
+     "ok": true,
+     "detail": "pypdf vs pdftotext"
+    },
+    {
+     "type": "second_extractor_agrees",
+     "ok": false,
+     "detail": "AI reading matches"
+    },
+    {
+     "type": "year_on_year_plausible",
+     "ok": true,
+     "detail": "previous None"
+    },
+    {
+     "type": "catalogue_plausible",
+     "ok": true,
+     "detail": "no comparable catalogue row"
+    },
+    {
+     "type": "requirements_fully_read",
+     "ok": true,
+     "detail": "every requirement line was understood"
+    },
+    {
+     "type": "seen_in_repeat_runs",
+     "ok": false,
+     "detail": "seen 1 of 2 needed runs"
+    }
+   ],
+   "evidenceSha": "9e1c450aabdc9d0b",
+   "docSha256": "6229f301c8802201e347038f151f4955b672a03e7f74fcebfdb2c02d8d93d6d7",
+   "readVia": "text"
+  },
+  {
+   "id": "ukzn_bachelor_of_nursing_2027",
+   "institutionId": "ukzn",
+   "intakeYear": 2027,
+   "name": "Bachelor of Nursing",
+   "route": "University",
+   "nqf": 7,
+   "minAps": 30,
+   "requiresSelection": false,
+   "subjectRequirements": [],
+   "funding": [],
+   "officialUrl": "https://saa.ukzn.ac.za/wp-content/uploads/2026/08/Undergrad-2027-Final.pdf#page=102",
+   "sourceDoc": "UKZN Prospectus 2027",
+   "lastVerifiedAt": "2026-11-28",
+   "verificationStatus": "pending_review",
+   "closes": "2026-09-30",
+   "sourcePage": "p. 102",
+   "autoChecks": [
+    {
+     "type": "official_domain",
+     "ok": true,
+     "detail": "https://saa.ukzn.ac.za/wp-content/uploads/2026/08/Undergrad-2027-Final.pdf"
+    },
+    {
+     "type": "document_hash_recorded",
+     "ok": true,
+     "detail": "6229f301c880"
+    },
+    {
+     "type": "year_match",
+     "ok": true,
+     "detail": "intake year 2027 found in the document"
+    },
+    {
+     "type": "evidence_on_page",
+     "ok": true,
+     "detail": "p.102"
+    },
+    {
+     "type": "numbers_in_evidence",
+     "ok": true,
+     "detail": "APS 30"
+    },
+    {
+     "type": "aps_scale",
+     "ok": true,
+     "detail": "APS 30, scale max 100"
+    },
+    {
+     "type": "mark_range",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "type": "nqf_consistent",
+     "ok": true,
+     "detail": "doc None vs expected 7"
+    },
+    {
+     "type": "no_conflict_in_document",
+     "ok": true,
+     "detail": "APS values [30.0]"
+    },
+    {
+     "type": "second_engine_agrees",
+     "ok": true,
+     "detail": "pypdf vs pdftotext"
+    },
+    {
+     "type": "second_extractor_agrees",
+     "ok": false,
+     "detail": "AI reading found no matching row"
+    },
+    {
+     "type": "year_on_year_plausible",
+     "ok": true,
+     "detail": "previous None"
+    },
+    {
+     "type": "catalogue_plausible",
+     "ok": true,
+     "detail": "no comparable catalogue row"
+    },
+    {
+     "type": "requirements_fully_read",
+     "ok": true,
+     "detail": "every requirement line was understood"
+    },
+    {
+     "type": "seen_in_repeat_runs",
+     "ok": false,
+     "detail": "seen 1 of 2 needed runs"
+    }
+   ],
+   "evidenceSha": "83873f0dc7b69bc7",
+   "docSha256": "6229f301c8802201e347038f151f4955b672a03e7f74fcebfdb2c02d8d93d6d7",
+   "readVia": "text"
+  },
+  {
+   "id": "ukzn_bachelor_of_physiotherapy_the_changing_need_2027",
+   "institutionId": "ukzn",
+   "intakeYear": 2027,
+   "name": "Bachelor of Physiotherapy                       the changing needs of the communities",
+   "route": "University",
+   "nqf": 7,
+   "minAps": 30,
+   "requiresSelection": false,
+   "subjectRequirements": [
+    {
+     "anyOf": [
+      "Mathematics"
+     ],
+     "minMark": 50
+    }
+   ],
+   "funding": [],
+   "officialUrl": "https://saa.ukzn.ac.za/wp-content/uploads/2026/08/Undergrad-2027-Final.pdf#page=110",
+   "sourceDoc": "UKZN Prospectus 2027",
+   "lastVerifiedAt": "2026-11-28",
+   "verificationStatus": "pending_review",
+   "closes": "2026-09-30",
+   "sourcePage": "p. 110",
+   "autoChecks": [
+    {
+     "type": "official_domain",
+     "ok": true,
+     "detail": "https://saa.ukzn.ac.za/wp-content/uploads/2026/08/Undergrad-2027-Final.pdf"
+    },
+    {
+     "type": "document_hash_recorded",
+     "ok": true,
+     "detail": "6229f301c880"
+    },
+    {
+     "type": "year_match",
+     "ok": true,
+     "detail": "intake year 2027 found in the document"
+    },
+    {
+     "type": "evidence_on_page",
+     "ok": true,
+     "detail": "p.110"
+    },
+    {
+     "type": "numbers_in_evidence",
+     "ok": true,
+     "detail": "APS 30"
+    },
+    {
+     "type": "aps_scale",
+     "ok": true,
+     "detail": "APS 30, scale max 100"
+    },
+    {
+     "type": "mark_range",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "type": "nqf_consistent",
+     "ok": true,
+     "detail": "doc None vs expected 7"
+    },
+    {
+     "type": "no_conflict_in_document",
+     "ok": true,
+     "detail": "APS values [30.0]"
+    },
+    {
+     "type": "second_engine_agrees",
+     "ok": false,
+     "detail": "pypdf vs pdftotext"
+    },
+    {
+     "type": "second_extractor_agrees",
+     "ok": false,
+     "detail": "AI reading found no matching row"
+    },
+    {
+     "type": "year_on_year_plausible",
+     "ok": true,
+     "detail": "previous None"
+    },
+    {
+     "type": "catalogue_plausible",
+     "ok": true,
+     "detail": "no comparable catalogue row"
+    },
+    {
+     "type": "requirements_fully_read",
+     "ok": true,
+     "detail": "every requirement line was understood"
+    },
+    {
+     "type": "seen_in_repeat_runs",
+     "ok": false,
+     "detail": "seen 1 of 2 needed runs"
+    }
+   ],
+   "evidenceSha": "1bcf885cbaeee744",
+   "docSha256": "6229f301c8802201e347038f151f4955b672a03e7f74fcebfdb2c02d8d93d6d7",
+   "readVia": "text"
+  }
+ ]
 }

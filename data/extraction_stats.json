@@ -3,13 +3,26 @@
  "tuneMinRows": 3,
  "tuneThreshold": 0.75,
  "summary": {
-  "institutionsTracked": 0,
-  "totalRows": 0,
-  "autoExtracted": 0,
-  "aiChecked": 0,
-  "aiRulesAgree": 0,
-  "overallAgreeRate": null,
-  "institutionsNeedingPromptTuning": []
+  "institutionsTracked": 1,
+  "totalRows": 6,
+  "autoExtracted": 6,
+  "aiChecked": 5,
+  "aiRulesAgree": 1,
+  "overallAgreeRate": 0.2,
+  "institutionsNeedingPromptTuning": [
+   "ukzn"
+  ]
  },
- "institutions": []
+ "institutions": [
+  {
+   "institutionId": "ukzn",
+   "totalRows": 6,
+   "humanVerified": 0,
+   "autoExtracted": 6,
+   "aiChecked": 5,
+   "aiRulesAgree": 1,
+   "aiRulesAgreeRate": 0.2,
+   "needsPromptTuning": true
+  }
+ ]
 }

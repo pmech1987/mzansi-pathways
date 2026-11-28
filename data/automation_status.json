@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "auditedDateSAST": "2026-11-27",
+ "auditedDateSAST": "2026-11-28",
  "eventsChecked": 6,
  "openCount": 4,
  "closedCount": 2,
@@ -9,46 +9,53 @@
    "id": "nsc_final_exam_2026",
    "date": "2026-11-26",
    "status": "CLOSED",
-   "daysLeft": -1
+   "daysLeft": -2
   },
   {
    "id": "ump_2027_closing",
    "date": "2026-11-30",
    "status": "CLOSING_SOON",
-   "daysLeft": 3
+   "daysLeft": 2
   },
   {
    "id": "nsfas_2027_closed",
    "date": "2026-10-31",
    "status": "CLOSED",
-   "daysLeft": -27
+   "daysLeft": -28
   },
   {
    "id": "nsc_results_2027",
    "date": "2027-01-12",
    "status": "OPEN",
-   "daysLeft": 46
+   "daysLeft": 45
   },
   {
    "id": "nsc_remark_closing_2027",
    "date": "2027-01-25",
    "status": "OPEN",
-   "daysLeft": 59
+   "daysLeft": 58
   },
   {
    "id": "nsc_may_june_2027_reg",
    "date": "2027-02-05",
    "status": "OPEN",
-   "daysLeft": 70
+   "daysLeft": 69
   }
  ],
  "eventsNeedingRecheck": [],
  "programmes": {
-  "total": 0,
-  "byStatus": {},
-  "byYear": {},
+  "total": 6,
+  "byStatus": {
+   "pending_review": 6
+  },
+  "byYear": {
+   "2027": 6
+  },
   "olderThan120Days": [],
-  "closingDatePassed": [],
+  "closingDatePassed": [
+   "ukzn_bachelor_of_nursing_2027@2027",
+   "ukzn_bachelor_of_physiotherapy_the_changing_need_2027@2027"
+  ],
   "unknownInstitution": []
  }
 }
