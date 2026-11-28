@@ -27,8 +27,18 @@ class Base(unittest.TestCase):
         self.tmp = tempfile.mkdtemp()
         C.ROOT = self.tmp; C.DATA = os.path.join(self.tmp, 'data')
         shutil.copytree(REAL_DATA, C.DATA, ignore=shutil.ignore_patterns('inbox'))
+        # Isolate synthetic pipeline tests from live extracted rows in data/programmes/ and data/pipeline_state.json
+        pdir = os.path.join(C.DATA, 'programmes')
+        if os.path.isdir(pdir):
+            for fn in os.listdir(pdir):
+                if fn.endswith('.json') and fn[:-5].isdigit():
+                    yr = int(fn[:-5])
+                    C.save(os.path.join(pdir, fn), {'schemaVersion': 1, 'intakeYear': yr, 'programmes': []})
+        if os.path.exists(C.path('pipeline_state.json')):
+            C.save(C.path('pipeline_state.json'), {'schemaVersion': 1, 'rows': {}})
         self.pdf = os.path.join(self.tmp, 'sample.pdf'); M.build(self.pdf)
-        os.environ['MZ_TODAY'] = '2026-11-26'; os.environ['MZ_MIN_RUNS'] = '2'; os.environ.pop('ANTHROPIC_API_KEY', None)
+        self._saved_env = {k: os.environ.pop(k, None) for k in ('ANTHROPIC_API_KEY', 'GEMINI_API_KEY', 'GEMINI_API_KEY_1', 'GEMINI_API_KEY_2', 'GEMINI_API_KEY_3', 'GEMINI_API_KEY_4', 'GEMINI_API_KEY_TWO', 'GEMINI_API_KEY_THREE', 'GEMINI_API_KEY_FOUR')}
+        os.environ['MZ_TODAY'] = '2026-11-26'; os.environ['MZ_MIN_RUNS'] = '2'
         ins = C.load(C.path('institutions.json'))
         up = [i for i in ins['institutions'] if i['id'] == 'up'][0]
         self.official = up['officialUrl']
@@ -36,6 +46,9 @@ class Base(unittest.TestCase):
     def tearDown(self):
         C.DATA, C.ROOT = REAL_DATA, REAL_ROOT
         for k in ('MZ_TODAY', 'MZ_MIN_RUNS', 'ANTHROPIC_API_KEY'): os.environ.pop(k, None)
+        for k, v in getattr(self, '_saved_env', {}).items():
+            if v is not None:
+                os.environ[k] = v
         shutil.rmtree(self.tmp, ignore_errors=True)
 
     def run_up(self, extra=()):

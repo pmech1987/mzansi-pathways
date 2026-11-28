@@ -33,3 +33,5 @@
 - **v154**: Wired 4-key Gemini rotation pool (`GEMINI_API_KEY`, `GEMINI_API_KEY_2`, `GEMINI_API_KEY_3`, `GEMINI_API_KEY_4`) into `scripts/pipeline_extract.py`, `scripts/check_ai_key.py`, and `.github/workflows/prospectus-pipeline.yml`, scaling default free-tier cap to `40 × keys` (160 pages/run).
 
 - **v155**: Fixed Gemini 404 on new keys (`gemini-2.5-flash-lite` default + `gemini-3.5-flash-lite`/`gemini-3.8-flash` + `/v1beta/models` auto-discovery), added `pip install -r requirements.txt` to `data-refresh.yml` (unblocking 117+ live SA jobs), fixed `cat *.log || true` in workflow summaries, and added UTC+2 `SAST` fallback in `autonomous_ops.py` for Termux.
+
+- **v156**: Fixed `scripts/test_pipeline.py` isolation (so newly extracted real `pending_review` rows no longer block `Commit`), added `fonttools>=4.50,<5` to `requirements.txt` for SA prospectus CFF Type1 fonts, and added inline SA table-row extraction to `scripts/pipeline_extract.py`.

@@ -147,6 +147,29 @@ def rules_extract(pages, window=25, doc_text_pages=None):
                           'docNqf': int(nq.group(1)) if nq else None, 'closes': parse_closing(' '.join(block)),
                           'evidence': [lines[i].strip()] + [l.strip() for l in block if APS_RE.search(l) or parse_marks(l)],
                           'unparsed': unparsed_lines(block), 'extractor': 'rules'})
+        # Also extract inline SA prospectus table rows where the programme name and APS share the same line
+        for i, l in enumerate(lines):
+            st = l.strip()
+            if not (HEAD_RE.match(st) and APS_RE.search(st) and len(st) <= 220):
+                continue
+            m_aps = APS_RE.search(st)
+            raw_name = st[:m_aps.start()].strip(' |-–:	')
+            if len(raw_name) < 4:
+                continue
+            apss = sorted({float(m.group(1)) for m in APS_RE.finditer(st)})
+            if not apss:
+                continue
+            ctx_lines = [st] + [x.strip() for x in lines[i + 1:min(len(lines), i + 3)] if x.strip() and not HEAD_RE.match(x.strip())]
+            subj, seen = [], set()
+            for cl in ctx_lines:
+                for r in parse_marks(cl):
+                    key = (tuple(r['anyOf']), r['minMark'])
+                    if key not in seen:
+                        seen.add(key); subj.append(r)
+            nq = NQF_RE.search(' '.join(ctx_lines))
+            cands.append({'name': clean_name(raw_name), 'page': pno, 'apsAll': apss, 'minAps': apss[0], 'subjects': subj,
+                          'docNqf': int(nq.group(1)) if nq else None, 'closes': parse_closing(' '.join(ctx_lines)),
+                          'evidence': [st], 'unparsed': unparsed_lines(ctx_lines[1:]), 'extractor': 'rules'})
     return cands
 
 
