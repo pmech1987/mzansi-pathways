@@ -57,7 +57,7 @@
 
       <!-- Desktop Nav -->
       <nav class="hidden lg:flex items-center gap-1 shrink-0" aria-label="Primary navigation">
-        <button type="button" data-tab="results" class="tab-btn active whitespace-nowrap px-3 py-2 rounded-lg text-xs xl:text-sm text-slate-600 hover:bg-slate-100">Results</button>
+        <button type="button" data-tab="results" aria-current="page" class="tab-btn active whitespace-nowrap px-3 py-2 rounded-lg text-xs xl:text-sm text-slate-600 hover:bg-slate-100">Results</button>
         <button type="button" data-tab="careers" class="tab-btn whitespace-nowrap px-3 py-2 rounded-lg text-xs xl:text-sm text-slate-600 hover:bg-slate-100">Career Paths</button>
         <button type="button" data-tab="study" class="tab-btn whitespace-nowrap px-3 py-2 rounded-lg text-xs xl:text-sm text-slate-600 hover:bg-slate-100">Study Paths</button>
         <button type="button" data-tab="plan" class="tab-btn whitespace-nowrap px-3 py-2 rounded-lg text-xs xl:text-sm text-slate-600 hover:bg-slate-100">Plan A/B/C</button>
@@ -327,8 +327,8 @@
         <p class="text-slate-600">When your private Supabase Auth backend is connected, learners sign in with a 6-digit Email OTP (expires in 10 min, max 5 tries) — cheaper and safer than SMS OTPs.</p>
         <label for="otp-email" class="block text-[11px] font-bold text-slate-800">Email address for 6-digit OTP</label>
         <input id="otp-email" type="email" autocomplete="email" required placeholder="your.email@example.com" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs" />
-        <label class="flex items-start gap-2 text-[11px] text-slate-700 cursor-pointer">
-          <input id="popia-age-chk" type="checkbox" required class="mt-0.5 w-4 h-4 accent-blue-700" />
+        <label for="popia-age-chk" class="flex items-start gap-2 text-[11px] text-slate-700 cursor-pointer">
+          <input id="popia-age-chk" type="checkbox" required aria-label="POPIA age or parent guardian consent" class="mt-0.5 w-4 h-4 accent-blue-700" />
           <span>POPIA Notice: I confirm I am 18+ or have parent/guardian permission to store my academic profile in the cloud.</span>
         </label>
         <button type="submit" class="w-full py-2 rounded-xl bg-blue-700 text-white font-extrabold hover:bg-blue-800">Check Cloud Sync Readiness</button>

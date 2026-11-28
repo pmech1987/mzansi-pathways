@@ -127,13 +127,22 @@
       var link = i.officialUrl
         ? '<a href="' + esc(i.officialUrl) + '" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-slate-900 text-white font-bold min-h-[44px] inline-flex items-center">Official website</a>'
         : '<a href="https://www.dhet.gov.za/" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-slate-900 text-white font-bold min-h-[44px] inline-flex items-center">Find on DHET site</a>';
-      var ci = root.MZCAT ? root.MZCAT.load().institutions.find(function (x) { return x.id === i.id; }) : null;
+      var catInsts = root.MZCAT ? root.MZCAT.load().institutions : [];
+      var ci = catInsts.find(function (x) { return x.id === i.id; }) || null;
+      var isTvetFallback = false;
+      if (!ci && i.type === 'TVET') {
+        ci = catInsts.find(function (x) { return x.id === 'tvet_national'; }) || null;
+        if (ci) isTvetFallback = true;
+      }
+      var targetInstId = isTvetFallback ? 'tvet_national' : i.id;
       var n = ci ? ci.programmes.length : 0;
       var deptCount = ci ? Array.from(new Set(ci.programmes.map(function (p) { return p.faculty; }))).length : 0;
-      var m = matchByInst[i.id] || { yes: 0, close: 0, total: n };
+      var m = matchByInst[targetInstId] || { yes: 0, close: 0, total: n };
       var matchBadge = '';
       if (n > 0) {
-        if (nscComplete && m.yes > 0) {
+        if (isTvetFallback) {
+          matchBadge = '<span class="ml-auto mr-2 px-2 py-0.5 rounded-full bg-teal-100 text-teal-900 border border-teal-300 text-[10px] font-bold whitespace-nowrap">' + (nscComplete && m.yes > 0 ? (m.yes + ' national TVET') : (n + ' TVET courses')) + '</span>';
+        } else if (nscComplete && m.yes > 0) {
           matchBadge = '<span class="ml-auto mr-2 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 text-[10px] font-extrabold whitespace-nowrap">' + m.yes + ' match' + (m.close ? ' · ' + m.close + ' close' : '') + '</span>';
         } else if (nscComplete && m.close > 0) {
           matchBadge = '<span class="ml-auto mr-2 px-2 py-0.5 rounded-full bg-amber-100 text-amber-950 border border-amber-300 text-[10px] font-extrabold whitespace-nowrap">' + m.close + ' close</span>';
@@ -141,11 +150,17 @@
           matchBadge = '<span class="ml-auto mr-2 px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-300 text-[10px] font-bold whitespace-nowrap">' + n + ' courses</span>';
         }
       }
-      var catSummary = '<div><strong>Your match here:</strong> ' + (n ? (nscComplete ? (m.yes + ' likely qualify, ' + m.close + ' close (out of ' + n + ' courses in ' + deptCount + ' departments)') : (n + ' courses in ' + deptCount + ' departments — enter all 7 marks to see your matches')) : 'None loaded yet') + '</div>';
+      var catSummary = '<div><strong>Your match here:</strong> ' + (n
+        ? (isTvetFallback
+            ? (nscComplete ? (m.yes + ' likely qualify, ' + m.close + ' close across ' + n + ' national DHET TVET courses in ' + deptCount + ' departments — confirm campus availability with this college') : (n + ' national DHET TVET courses in ' + deptCount + ' departments — confirm campus availability with this college'))
+            : (nscComplete ? (m.yes + ' likely qualify, ' + m.close + ' close (out of ' + n + ' courses in ' + deptCount + ' departments)') : (n + ' courses in ' + deptCount + ' departments — enter all 7 marks to see your matches')))
+        : 'None loaded yet') + '</div>';
       var studyMode = nscComplete ? (m.yes > 0 ? 'yes' : (m.close > 0 ? 'close' : 'all')) : 'all';
-      var seeLabel = nscComplete && m.yes > 0 ? ('See my ' + m.yes + ' matching courses →') : (nscComplete && m.close > 0 ? ('See ' + m.close + ' close courses →') : ('See ' + n + ' courses →'));
-      var seeBtn = hasCat(i.id)
-        ? '<button type="button" data-study-inst="' + esc(i.id) + '" data-study-mode="' + studyMode + '" class="px-3 py-2 rounded-xl bg-teal-700 text-white font-bold min-h-[44px]">' + seeLabel + '</button>'
+      var seeLabel = isTvetFallback
+        ? (nscComplete && m.yes > 0 ? ('See ' + m.yes + ' national TVET courses →') : ('See ' + n + ' national TVET courses →'))
+        : (nscComplete && m.yes > 0 ? ('See my ' + m.yes + ' matching courses →') : (nscComplete && m.close > 0 ? ('See ' + m.close + ' close courses →') : ('See ' + n + ' courses →')));
+      var seeBtn = (n > 0)
+        ? '<button type="button" data-study-inst="' + esc(targetInstId) + '" data-study-mode="' + studyMode + '" class="px-3 py-2 rounded-xl bg-teal-700 text-white font-bold min-h-[44px]">' + seeLabel + '</button>'
         : '';
 
       return '<details class="rounded-xl bg-slate-50 border border-slate-200 p-2"><summary class="font-extrabold min-h-[44px] flex items-center gap-1 cursor-pointer"><span>' + esc(i.name) + ' <span class="ml-1 text-[10px] font-bold text-slate-500">' + esc(i.short) + ' · ' + esc(i.province) + '</span></span>' + matchBadge + '</summary>' +
@@ -154,7 +169,7 @@
         '<div><strong>' + yr + ' verified prospectus records:</strong> ' + thisYr.length + ' (' + ver + ' fully verified)' + (thisYr.length ? '' : ' - none yet, confirm with the institution') + '</div>' +
         (others.length ? '<div class="text-slate-600">Other years loaded: ' + others.join(', ') + '. Rules are for that year only.</div>' : '') +
         '<div class="flex flex-wrap gap-2 pt-1">' + link + seeBtn + '</div>' +
-        '<div class="text-[11px] text-slate-500">Admission is decided by the institution. Found a mistake? Tell the app owner (see CONTRIBUTING.md).</div></div></details>';
+        '<div class="text-[11px] text-slate-500">Admission and campus offerings are decided by the institution. Always confirm on the official site.</div></div></details>';
     };
 
     var matchOnly = !!(state && state.instMatchOnly);

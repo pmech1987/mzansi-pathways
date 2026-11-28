@@ -20,11 +20,13 @@
     var count = progs.length;
     var verified = 0;
     var autoVer = 0;
+    var pendingRev = 0;
     var lastChecked = '';
     for (var i = 0; i < progs.length; i++) {
       var p = progs[i];
       if (p.status === 'verified') verified++;
       else if (p.status === 'auto_verified') autoVer++;
+      else if (p.status === 'pending_review') pendingRev++;
       var d = p.verifiedAt || p.checkedAt || p.updatedAt || '';
       if (d && d > lastChecked) lastChecked = d;
     }
@@ -34,6 +36,7 @@
     if (count > 0) {
       if (verified > 0) { status = 'verified'; badge = '✓ Verified (' + verified + ')'; }
       else if (autoVer > 0) { status = 'auto'; badge = '✓ Auto-checked (' + autoVer + ')'; }
+      else if (pendingRev > 0) { status = 'indicative'; badge = '◔ Official (pending review: ' + pendingRev + ')'; }
       else { status = 'indicative'; badge = '◔ Indicative (' + count + ')'; }
     }
     return {
@@ -54,7 +57,16 @@
     var catInsts = (catalogue && Array.isArray(catalogue.institutions)) ? catalogue.institutions : [];
     var byId = {};
     for (var i = 0; i < catInsts.length; i++) byId[catInsts[i].id] = catInsts[i];
-    var rows = instList.map(function (inst) { return classifyInst(inst, byId[inst.id]); });
+    var tvetNat = byId['tvet_national'] || null;
+    var rows = instList.map(function (inst) {
+      var ci = byId[inst.id];
+      if (!ci && inst && inst.type === 'TVET' && tvetNat) {
+        var r = classifyInst(inst, tvetNat);
+        r.badge = '◔ National TVET (' + r.count + ' courses)';
+        return r;
+      }
+      return classifyInst(inst, ci);
+    });
     rows.sort(function (a, b) {
       return (b.count - a.count) || String(a.name).localeCompare(String(b.name));
     });
@@ -134,12 +146,16 @@
       var manP = (typeof fetch === 'function')
         ? fetch('./data/data_manifest.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
         : Promise.resolve(null);
-      Promise.all([instP, manP]).then(function (res) {
+      var srcP = (typeof fetch === 'function')
+        ? fetch('./data/sources.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+        : Promise.resolve(null);
+      Promise.all([instP, manP, srcP]).then(function (res) {
         var insts = (Array.isArray(res[0]) && res[0].length) ? res[0] : (cat.institutions || []);
         cachedSummary = summarize(insts, cat, res[1]);
+        var pdfCount = (res[2] && Array.isArray(res[2].sources)) ? res[2].sources.filter(function (s) { return s && s.intakeYear === 2027 && s.url; }).length : 0;
         summaryLine.textContent = cachedSummary.loadedInstitutions + ' of ' + cachedSummary.totalInstitutions +
-          ' institutions have courses loaded (' + cachedSummary.totalProgrammes + ' courses total). ' +
-          (cachedSummary.unloadedInstitutions ? (cachedSummary.unloadedInstitutions + ' still need official prospectus records.') : 'All institutions loaded.');
+          ' institutions have courses loaded (' + cachedSummary.totalProgrammes + ' courses total' +
+          (pdfCount ? ('; ' + pdfCount + ' official 2027 PDFs configured for nightly extraction') : '') + ').';
         renderList();
       }).catch(function () {});
     }

@@ -7,7 +7,8 @@
   var DEFAULT_DEADLINES = [
     { id: 'funza-returning-2027', title: 'Funza Lushaka 2027 Bursary (Returning)', date: '2026-11-30', notes: 'Verify on https://www.eservices.gov.za/' },
     { id: 'funza-new-2027', title: 'Funza Lushaka 2027 Bursary (New Applicants)', date: '2027-01-31', notes: 'Verify on https://www.eservices.gov.za/ (age <=30 by 31 Mar 2027, 4-yr BEd)' },
-    { id: 'cas-check-2027', title: 'CAS (Central Application Service) Placement Check', date: '2027-01-20', notes: 'CAS WhatsApp 081 308 4196 (replaced discontinued CACH)' }
+    { id: 'cas-check-2027', title: 'CAS (Central Application Service) Placement Check', date: '2027-01-20', notes: 'CAS WhatsApp 081 308 4196 (replaced discontinued CACH)' },
+    { id: 'ump-ug-2027', title: 'University of Mpumalanga (UMP) 2027 Undergraduate Closing', date: '2026-11-30', notes: 'Free online application for 2027+: https://www.ump.ac.za/Study-with-us/Application-Process/Online-Applications' }
   ];
 
   function el(tag, attrs, text) {

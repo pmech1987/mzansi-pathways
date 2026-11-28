@@ -24,30 +24,28 @@ ADVICE = {
 def check(call=None, env=None):
     """Returns (ok, message). `call(prompt)->text` is injectable for tests."""
     env = os.environ if env is None else env
-    prov = None
-    p = (env.get('MZ_LLM_PROVIDER') or '').strip().lower()
-    if p in ('anthropic', 'gemini'):
-        prov = p
-    elif env.get('ANTHROPIC_API_KEY'):
-        prov = 'anthropic'
-    elif env.get('GEMINI_API_KEY'):
-        prov = 'gemini'
+    prov = X.llm_provider(env)
     if not prov:
         return True, 'No AI key configured. That is allowed: rows stay "pending_review" (safe). Add GEMINI_API_KEY (free) or ANTHROPIC_API_KEY to turn the AI reader on.'
-    key = env.get('ANTHROPIC_API_KEY' if prov == 'anthropic' else 'GEMINI_API_KEY') or ''
-    if not key:
+    keys = [env.get('ANTHROPIC_API_KEY') or ''] if prov == 'anthropic' else X.get_gemini_keys(env)
+    keys = [k for k in keys if k]
+    if not keys:
         return False, 'MZ_LLM_PROVIDER=%s but its key secret is empty.' % prov
-    if key != key.strip() or any(c in key for c in '\r\n \t"\''):
-        return False, 'The %s secret contains whitespace or quotes. Re-paste it without them.' % prov
+    for key in keys:
+        if key != key.strip() or any(c in key for c in '\r\n \t"\''):
+            return False, 'The %s secret contains whitespace or quotes. Re-paste it without them.' % prov
     model = env.get('MZ_LLM_MODEL') or (X.ANTHROPIC_DEFAULT if prov == 'anthropic' else 'gemini-2.5-flash')
     if call is None:
-        raw = X.call_anthropic if prov == 'anthropic' else X.call_gemini
-        call = lambda q: raw(q, key, model)
+        if prov == 'anthropic':
+            call = lambda q: X.call_anthropic(q, keys[0], model)
+        else:
+            call = X.make_gemini_rotator(keys, model)
     try:
         txt = call(PROBE)
         if '{' not in txt:
             return False, 'Connected to %s (%s) but the reply was not JSON. Try another model via MZ_LLM_MODEL.' % (prov, model)
-        return True, 'AI reader ready: %s / %s answered.' % (prov, model)
+        pool_note = ' (%d keys in rotation)' % len(keys) if len(keys) > 1 else ''
+        return True, 'AI reader ready: %s / %s answered%s.' % (prov, model, pool_note)
     except X.QuotaExhausted:
         return True, 'AI reader reachable (%s / %s). %s' % (prov, model, ADVICE[429])
     except urllib.error.HTTPError as e:
@@ -58,7 +56,7 @@ def check(call=None, env=None):
 
 def main():
     if '--offline' in sys.argv:
-        env_ok = bool(os.environ.get('ANTHROPIC_API_KEY') or os.environ.get('GEMINI_API_KEY'))
+        env_ok = bool(os.environ.get('ANTHROPIC_API_KEY') or X.get_gemini_keys())
         print('offline check: key present = %s (value never shown)' % env_ok)
         return 0
     ok, msg = check()

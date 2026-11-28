@@ -444,7 +444,7 @@
           <button type="button" data-study-show="close" class="p-2.5 rounded-xl border ${f.show === 'close' ? 'ring-2 ring-amber-500' : ''} bg-amber-50 text-amber-900 border-amber-200"><div class="text-xl">${counts.close}</div>Close (small gap)</button>
           <button type="button" data-study-show="all" class="p-2.5 rounded-xl border ${(!f.show || f.show === 'all') ? 'ring-2 ring-slate-500' : ''} bg-slate-50 text-slate-800 border-slate-200"><div class="text-xl">${total}</div>Show everything</button>
         </div>
-        <input id="study-search" type="search" value="${esc(f.q || '')}" placeholder="Search a course: foundation phase, law, nursing, IT, UNISA..." class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold" />
+        <input id="study-search" type="search" aria-label="Search courses, faculties, or institutions" value="${esc(f.q || '')}" placeholder="Search a course: foundation phase, law, nursing, IT, UNISA..." class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold" />
         <div class="flex flex-wrap gap-2">
           ${sel('study-type', 'Institution type', types.map(t => [t, typeLabel[t] || t]), f.type)}
           ${sel('study-inst', 'Institution', [['all', 'All institutions']].concat(instOpts.map(i => [i.id, (i.short && i.short !== 'TVET' ? i.short + ' · ' : '') + i.name.replace('Public TVET Colleges (national programme list)', 'TVET Colleges')])), f.inst)}
@@ -485,7 +485,7 @@
 
       ${(!f.inst || f.inst === 'all') && !f.q && !f.field ? uniSection(subs, E, f, (root.MZSelectors && typeof root.MZSelectors.getHome === 'function') ? root.MZSelectors.getHome(state).province : (state.province || '')) : ''}
 
-      ${q.rows.length === 0 ? '<div class="p-5 rounded-2xl bg-white border border-slate-200 text-sm text-slate-700">No courses match these filters. Tap <strong>Clear filters</strong> or choose "Show everything".</div>' : ''}
+      ${q.rows.length === 0 ? '<div class="p-5 rounded-2xl bg-white border border-slate-200 text-sm text-slate-700 flex flex-wrap items-center justify-between gap-2"><span>No courses match these filters. Reset filters or choose "Show everything".</span><button type="button" data-empty-reset-study="1" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-extrabold min-h-[44px]">Clear all filters</button></div>' : ''}
 
       ${grouped ? Object.values(groups).map(g => `
         <section class="space-y-2">
@@ -541,6 +541,7 @@
       state.studyF = { field: b.dataset.studyFieldYes, show: 'yes' }; save(); rerender(); window.scrollTo(0, 0);
     }));
     on('study-reset', 'click', () => { state.studyF = {}; save(); rerender(); });
+    document.querySelectorAll('[data-empty-reset-study]').forEach(b => b.addEventListener('click', () => { state.studyF = {}; save(); rerender(); }));
     on('study-more', 'click', () => { f.limit = (f.limit || PAGE) + PAGE; save(); rerender(); });
     on('study-search', 'input', e => {
       f.q = e.target.value; f.limit = PAGE; clearTimeout(root._stT);

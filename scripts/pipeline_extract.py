@@ -226,14 +226,60 @@ def call_gemini(prompt, key, model):
     return ''.join(p.get('text', '') for p in (cands[0].get('content', {}).get('parts', []) if cands else []))
 
 
-def llm_provider():
+GEMINI_KEY_ENV_NAMES = (
+    'GEMINI_API_KEY', 'GEMINI_API_KEY_TWO', 'GEMINI_API_KEY_THREE', 'GEMINI_API_KEY_FOUR',
+    'GEMINI_API_KEY_1', 'GEMINI_API_KEY_2', 'GEMINI_API_KEY_3', 'GEMINI_API_KEY_4',
+)
+
+
+def get_gemini_keys(env=None):
+    """Collect all configured non-empty Gemini API keys in order (GEMINI_API_KEY, _1, _2, _3, _4), deduplicated."""
+    env = os.environ if env is None else env
+    keys, seen = [], set()
+    for name in GEMINI_KEY_ENV_NAMES:
+        val = env.get(name) or ''
+        if val and val not in seen:
+            seen.add(val)
+            keys.append(val)
+    return keys
+
+
+def make_gemini_rotator(keys, model='gemini-2.5-flash', caller=None):
+    """Return a callable(prompt)->text that automatically rotates through multiple Gemini API keys on 429/quota or 401/403."""
+    fn = call_gemini if caller is None else caller
+    pool = list(keys)
+    idx = [0]
+
+    def _call(prompt):
+        last_err = None
+        while idx[0] < len(pool):
+            try:
+                return fn(prompt, pool[idx[0]], model)
+            except QuotaExhausted as e:
+                last_err = e
+                idx[0] += 1
+            except urllib.error.HTTPError as e:
+                if e.code in (401, 403, 429):
+                    last_err = e
+                    idx[0] += 1
+                else:
+                    raise
+        if last_err is not None:
+            raise last_err
+        raise QuotaExhausted('All configured Gemini API keys exhausted')
+
+    return _call
+
+
+def llm_provider(env=None):
     """MZ_LLM_PROVIDER=anthropic|gemini forces one; otherwise whichever key is present (Anthropic first)."""
-    p = (os.environ.get('MZ_LLM_PROVIDER') or '').strip().lower()
+    env = os.environ if env is None else env
+    p = (env.get('MZ_LLM_PROVIDER') or '').strip().lower()
     if p in ('anthropic', 'gemini'):
         return p
-    if os.environ.get('ANTHROPIC_API_KEY'):
+    if env.get('ANTHROPIC_API_KEY'):
         return 'anthropic'
-    if os.environ.get('GEMINI_API_KEY'):
+    if get_gemini_keys(env):
         return 'gemini'
     return None
 
@@ -268,15 +314,24 @@ def llm_extract(pages, wanted_pages, call=None):
     tag, rpm, cap = 'injected', 0, 0
     if call is None:
         prov = llm_provider()
-        key = os.environ.get('ANTHROPIC_API_KEY' if prov == 'anthropic' else 'GEMINI_API_KEY') if prov else None
-        if not key:
+        if not prov:
             return None
         model = os.environ.get('MZ_LLM_MODEL') or (ANTHROPIC_DEFAULT if prov == 'anthropic' else 'gemini-2.5-flash')
-        raw = call_anthropic if prov == 'anthropic' else call_gemini
-        call = lambda p: raw(p, key, model)
+        if prov == 'anthropic':
+            key = os.environ.get('ANTHROPIC_API_KEY')
+            if not key:
+                return None
+            call = lambda p: call_anthropic(p, key, model)
+            rpm = int(os.environ.get('MZ_LLM_RPM') or 0)
+            cap = int(os.environ.get('MZ_LLM_MAX_CALLS') or 0)
+        else:
+            keys = get_gemini_keys()
+            if not keys:
+                return None
+            call = make_gemini_rotator(keys, model)
+            rpm = int(os.environ.get('MZ_LLM_RPM') or 10)
+            cap = int(os.environ.get('MZ_LLM_MAX_CALLS') or (40 * len(keys)))
         tag = prov + ':' + model
-        rpm = int(os.environ.get('MZ_LLM_RPM') or (10 if prov == 'gemini' else 0))
-        cap = int(os.environ.get('MZ_LLM_MAX_CALLS') or (40 if prov == 'gemini' else 0))
         LAST['provider'] = prov; LAST['model'] = model
     cdir = _cache_dir()
     cache_p, usage_p = os.path.join(cdir, 'llm_cache.json'), os.path.join(cdir, 'llm_usage.json')

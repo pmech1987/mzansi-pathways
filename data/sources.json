@@ -1,136 +1,144 @@
 {
- "schemaVersion": 1,
- "note": "One line per institution and intake year. url null = the pipeline finds the prospectus PDF itself on the institution's official site. Put a direct https link in url only if discovery picks the wrong file. closes (optional, YYYY-MM-DD) is used when the prospectus does not state the closing date.",
- "sources": [
-  {
-   "institutionId": "uct",
-   "intakeYear": 2027,
-   "url": null
-  },
-  {
-   "institutionId": "wits",
-   "intakeYear": 2027,
-   "url": null
-  },
-  {
-   "institutionId": "up",
-   "intakeYear": 2027,
-   "url": null
-  },
-  {
-   "institutionId": "su",
-   "intakeYear": 2027,
-   "url": null
-  },
-  {
-   "institutionId": "ukzn",
-   "intakeYear": 2027,
-   "url": null
-  },
-  {
-   "institutionId": "ufs",
-   "intakeYear": 2027,
-   "url": null
-  },
-  {
-   "institutionId": "nwu",
-   "intakeYear": 2027,
-   "url": null
-  },
-  {
-   "institutionId": "ru",
-   "intakeYear": 2027,
-   "url": null
-  },
-  {
-   "institutionId": "ufh",
-   "intakeYear": 2027,
-   "url": null
-  },
-  {
-   "institutionId": "ul",
-   "intakeYear": 2027,
-   "url": null
-  },
-  {
-   "institutionId": "univen",
-   "intakeYear": 2027,
-   "url": null
-  },
-  {
-   "institutionId": "uwc",
-   "intakeYear": 2027,
-   "url": null
-  },
-  {
-   "institutionId": "uj",
-   "intakeYear": 2027,
-   "url": null
-  },
-  {
-   "institutionId": "unisa",
-   "intakeYear": 2027,
-   "url": null
-  },
-  {
-   "institutionId": "nmu",
-   "intakeYear": 2027,
-   "url": null
-  },
-  {
-   "institutionId": "wsu",
-   "intakeYear": 2027,
-   "url": null
-  },
-  {
-   "institutionId": "unizulu",
-   "intakeYear": 2027,
-   "url": null
-  },
-  {
-   "institutionId": "ump",
-   "intakeYear": 2027,
-   "url": null
-  },
-  {
-   "institutionId": "spu",
-   "intakeYear": 2027,
-   "url": null
-  },
-  {
-   "institutionId": "smu",
-   "intakeYear": 2027,
-   "url": null
-  },
-  {
-   "institutionId": "tut",
-   "intakeYear": 2027,
-   "url": null
-  },
-  {
-   "institutionId": "cput",
-   "intakeYear": 2027,
-   "url": null
-  },
-  {
-   "institutionId": "dut",
-   "intakeYear": 2027,
-   "url": null
-  },
-  {
-   "institutionId": "vut",
-   "intakeYear": 2027,
-   "url": null
-  },
-  {
-   "institutionId": "cut",
-   "intakeYear": 2027,
-   "url": null
-  },
-  {
-   "institutionId": "mut",
-   "intakeYear": 2027,
-   "url": null
-  }
- ]
+  "schemaVersion": 1,
+  "note": "One line per institution and intake year. url null = the pipeline finds the prospectus PDF itself on the institution's official site. Put a direct https link in url only if discovery picks the wrong file. closes (optional, YYYY-MM-DD) is used when the prospectus does not state the closing date.",
+  "sources": [
+    {
+      "institutionId": "uct",
+      "intakeYear": 2027,
+      "url": "https://uct.ac.za/sites/default/files/media/documents/2027-uct-undergraduate-prospectus-1-april-2026.pdf",
+      "closes": "2026-07-31"
+    },
+    {
+      "institutionId": "wits",
+      "intakeYear": 2027,
+      "url": null,
+      "closes": "2026-09-30"
+    },
+    {
+      "institutionId": "up",
+      "intakeYear": 2027,
+      "url": "https://drupalwebprod-files.up.ac.za/Public/2026-01/UP_UG%20Prospectus%202027_NSC-IEB_DevV5_web_0.pdf?VersionId=mFTqP2HthIDn48ISjWf4b4g6CtdE6beU"
+    },
+    {
+      "institutionId": "su",
+      "intakeYear": 2027,
+      "url": null,
+      "closes": "2026-07-31"
+    },
+    {
+      "institutionId": "ukzn",
+      "intakeYear": 2027,
+      "url": "https://saa.ukzn.ac.za/wp-content/uploads/2026/08/Undergrad-2027-Final.pdf"
+    },
+    {
+      "institutionId": "ufs",
+      "intakeYear": 2027,
+      "url": "https://www.ufs.ac.za/docs/librariesprovider44/prospectus/ug-prospectus-2027.pdf",
+      "closes": "2026-09-30"
+    },
+    {
+      "institutionId": "nwu",
+      "intakeYear": 2027,
+      "url": "https://studies.nwu.ac.za/sites/studies.nwu.ac.za/files/files/undergrad/2027-Grade-12-prospectus.pdf"
+    },
+    {
+      "institutionId": "ru",
+      "intakeYear": 2027,
+      "url": null
+    },
+    {
+      "institutionId": "ufh",
+      "intakeYear": 2027,
+      "url": null
+    },
+    {
+      "institutionId": "ul",
+      "intakeYear": 2027,
+      "url": null
+    },
+    {
+      "institutionId": "univen",
+      "intakeYear": 2027,
+      "url": "https://www.univen.ac.za/wp-content/uploads/2026/09/2027-Univen-Undergraduate-Prospectus.pdf",
+      "closes": "2026-09-30"
+    },
+    {
+      "institutionId": "uwc",
+      "intakeYear": 2027,
+      "url": "https://www.uwc.ac.za/files/files/UWC-2027-Application-Guide.pdf",
+      "closes": "2026-09-30"
+    },
+    {
+      "institutionId": "uj",
+      "intakeYear": 2027,
+      "url": null
+    },
+    {
+      "institutionId": "unisa",
+      "intakeYear": 2027,
+      "url": "https://www.unisa.ac.za/static/corporate_web/Content/Apply%20for%20admission/Documents/Unisa-follow-on%20qualifications-per-college-updated-2027.pdf"
+    },
+    {
+      "institutionId": "nmu",
+      "intakeYear": 2027,
+      "url": "https://www.mandela.ac.za/www-new/media/Store/documents/StudyAtMandela/QuickGuides/Apply/NMU-Z-CARD-UNDERGRAD-PROGRAMME_DIGITAL-FA.pdf"
+    },
+    {
+      "institutionId": "wsu",
+      "intakeYear": 2027,
+      "url": null
+    },
+    {
+      "institutionId": "unizulu",
+      "intakeYear": 2027,
+      "url": null
+    },
+    {
+      "institutionId": "ump",
+      "intakeYear": 2027,
+      "url": null,
+      "closes": "2026-11-30"
+    },
+    {
+      "institutionId": "spu",
+      "intakeYear": 2027,
+      "url": null
+    },
+    {
+      "institutionId": "smu",
+      "intakeYear": 2027,
+      "url": null,
+      "closes": "2026-07-31"
+    },
+    {
+      "institutionId": "tut",
+      "intakeYear": 2027,
+      "url": "https://www.tut.ac.za/media/tshwane-interim/site-content/documents/First-Year-Course_Information.pdf"
+    },
+    {
+      "institutionId": "cput",
+      "intakeYear": 2027,
+      "url": null
+    },
+    {
+      "institutionId": "dut",
+      "intakeYear": 2027,
+      "url": "https://www.dut.ac.za/wp-content/uploads/2026/06/Study-Opportunities-2027.pdf"
+    },
+    {
+      "institutionId": "vut",
+      "intakeYear": 2027,
+      "url": "https://vut.ac.za/wp-content/uploads/2026/03/2027-Undergraduate-Minimum-Admission-Requirements.pdf"
+    },
+    {
+      "institutionId": "cut",
+      "intakeYear": 2027,
+      "url": null
+    },
+    {
+      "institutionId": "mut",
+      "intakeYear": 2027,
+      "url": null
+    }
+  ]
 }

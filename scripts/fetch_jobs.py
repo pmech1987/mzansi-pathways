@@ -80,6 +80,23 @@ def fetch_lever(b):
     return [{'title': j.get('text'), 'location': (j.get('categories') or {}).get('location', '') or '', 'url': j.get('hostedUrl')} for j in d if isinstance(j, dict)]
 
 
+FOREIGN_LOC_RE = re.compile(
+    r'\b(?:united states|usa|u\.s\.|united kingdom|london|germany|berlin|australia|sydney|melbourne|canada|toronto|india|singapore|dublin|ireland|netherlands|amsterdam|france|paris|spain|madrid|brazil|mexico|poland|warsaw|new york|san francisco|california|texas|emea\s*-\s*uk)\b',
+    re.I,
+)
+IT_SUPPORT_RE = re.compile(r'\b(?:it support|help\s*desk|service\s*desk|desktop support|technical support|systems? support|network technician|support engineer|it technician|junior developer|software engineer|qa tester)\b', re.I)
+ENTRY_LEVEL_RE = re.compile(r'\b(?:junior|intern|internship|graduate|learnership|apprentice|entry[ -]?level|associate|clerk|assistant|trainee)\b', re.I)
+
+
+def classify_role_track(title):
+    t = str(title or '')
+    if IT_SUPPORT_RE.search(t):
+        return 'it_support'
+    if ENTRY_LEVEL_RE.search(t):
+        return 'entry_level'
+    return 'general'
+
+
 def to_row(raw, board, kind, keywords):
     title = scrub_popia_pii(raw.get('title'))
     loc = scrub_popia_pii(raw.get('location'))
@@ -91,9 +108,12 @@ def to_row(raw, board, kind, keywords):
     low = loc.lower()
     if not any(k in low for k in keywords):
         return None
+    has_sa_hint = ('south africa' in low) or any(h in low for h, _ in PROVINCE_HINTS)
+    if FOREIGN_LOC_RE.search(low) and not has_sa_hint:
+        return None
     prov = next((p for h, p in PROVINCE_HINTS if h in low), board.get('defaultProvince', ''))
     return {'title': title, 'employer': board['employer'], 'town': loc or 'South Africa', 'province': prov, 'closingDate': 'Open / Rolling',
-            'daysRemaining': None, 'freshnessStatus': 'rolling', 'stillOpenAfterWeek': False, 'sourceType': kind, 'officialUrl': url}
+            'daysRemaining': None, 'freshnessStatus': 'rolling', 'stillOpenAfterWeek': False, 'sourceType': kind, 'roleTrack': classify_role_track(title), 'officialUrl': url}
 
 
 def deduplicate_jobs(jobs):
@@ -123,6 +143,7 @@ def main(argv, fetchers=None):
     for b, kind in boards:
         try:
             rows = deduplicate_jobs([r for r in (to_row(x, b, kind, keywords) for x in fetchers[kind](b)) if r])
+            rows.sort(key=lambda r: (0 if r.get('roleTrack') == 'it_support' else (1 if r.get('roleTrack') == 'entry_level' else 2), r.get('title', '')))
             new += rows[:50]  # cap per employer so one big board cannot bury the rest
             ok_boards += 1
             C.log('%s %s: %d South African roles' % (kind, b['slug'], min(len(rows), 50)))

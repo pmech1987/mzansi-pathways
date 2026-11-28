@@ -310,7 +310,7 @@ class WorkflowHardeningTests(unittest.TestCase):
             t = self.wf(n)
             for line in t.split('\n'):
                 if 'secrets.' in line:
-                    self.assertRegex(line.strip(), r'^[A-Z_]+: \$\{\{ secrets\.[A-Z_]+ \}\}$', n + ': ' + line)
+                    self.assertRegex(line.strip(), r'^[A-Z][A-Z0-9_]*: \$\{\{ secrets\.[A-Z][A-Z0-9_]* \}\}$', n + ': ' + line)
                 self.assertNotRegex(line, r'echo .*(API_KEY|TOKEN)', n)
 
     def test_scripts_are_valid_shell_and_dependabot_watches_the_actions(self):

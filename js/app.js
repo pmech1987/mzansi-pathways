@@ -1042,7 +1042,7 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
                     </div>
                     <div class="space-y-2">
                       <label for="scan-raw-text" class="block font-bold text-indigo-950">Statement Text (from Auto-Read, Google Lens, or Live Text):</label>
-                      <textarea id="scan-raw-text" rows="5" placeholder="Paste or auto-read lines like:&#10;English Home Language 64%&#10;Mathematics 58%&#10;Physical Sciences 54%" class="w-full px-3 py-2 rounded-xl bg-white border border-indigo-200 text-xs">${escapeHtml(state.scanRawText || '')}</textarea>
+                      <textarea id="scan-raw-text" aria-label="Paste or edit scanned report card lines" rows="5" placeholder="Paste or auto-read lines like:&#10;English Home Language 64%&#10;Mathematics 58%&#10;Physical Sciences 54%" class="w-full px-3 py-2 rounded-xl bg-white border border-indigo-200 text-xs">${escapeHtml(state.scanRawText || '')}</textarea>
                       <button type="button" id="scan-parse-btn" class="w-full py-2 rounded-xl bg-blue-700 text-white font-extrabold hover:bg-blue-800">Parse Subjects &amp; Marks</button>
                     </div>
                   </div>
@@ -1135,7 +1135,7 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
                 const realSub = state.subjects.find(s =>s.name === (state.whatIfSubject || 'Mathematics')) || mathSub;
                 return `<div class="flex justify-between text-xs font-bold"><span>Simulated Mark:</span><span class="text-amber-700">${state.whatIfMaths}% (Real: ${realSub ? realSub.mark : 0}%)</span></div>`;
               })()}
-              <input id="whatif-range" type="range" min="30" max="90" value="${state.whatIfMaths}" class="w-full accent-amber-600" />
+              <input id="whatif-range" aria-label="Simulated Mathematics mark percentage" type="range" min="30" max="90" value="${state.whatIfMaths}" class="w-full accent-amber-600" />
               ${(() => {
                 const wd = getWhatIfDelta();
                 const txt = wd.diff > 0 ? `Unlocks +${wd.diff} additional route${wd.diff === 1 ? '' : 's'} (${wd.realMatches} → ${wd.simMatches} total)` : wd.diff < 0 ? `Reduces matching routes by ${Math.abs(wd.diff)} (${wd.realMatches} → ${wd.simMatches})` : `Maintains ${wd.simMatches} matching routes`;
@@ -1289,7 +1289,7 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
             </div>
             <select id="route-sort" aria-label="Sort Routes" class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold"><option value="eligibility" ${state.routeSort === 'eligibility' ? 'selected' : ''}>Sort: Best Eligibility</option><option value="near" ${state.routeSort === 'near' ? 'selected' : ''}>Sort: Near Home First</option></select>
             <button type="button" id="export-routes-csv-btn" class="px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 shrink-0">Export CSV</button>
-            <input id="route-search" type="text" value="${escapeHtml(state.routeSearch || '')}" placeholder="Search UMP, TUT, TVET, eMalahleni, NQF 5..." class="flex-1 min-w-[200px] px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold" />
+            <input id="route-search" aria-label="Search study routes" type="text" value="${escapeHtml(state.routeSearch || '')}" placeholder="Search UMP, TUT, TVET, eMalahleni, NQF 5..." class="flex-1 min-w-[200px] px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold" />
             <div id="route-type-pills" class="w-full flex flex-wrap gap-1.5 pt-2 border-t border-slate-100 text-[11px] font-bold">
               ${['All', 'University', 'Higher Certificate / UoT', 'Public TVET College', 'QCTO Occupational'].map(rt => `<button type="button" data-route-filter="${escapeHtml(rt)}" class="px-2.5 py-1 rounded-lg border ${state.routeFilter === rt ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}">${escapeHtml(rt)}</button>`).join('')}
               <button type="button" id="clear-route-filters-btn" class="ml-auto px-2.5 py-1 rounded-lg border border-rose-200 bg-rose-50 text-rose-800 hover:bg-rose-100">Clear Filters</button>
@@ -1346,7 +1346,7 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
           <section class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-2.5 text-xs">
             <h2 class="text-sm font-extrabold text-slate-900">Prospectus Snippet Reader (Extract APS, Maths % &amp; Deadlines)</h2>
             <p class="text-slate-600">Paste any requirement paragraph from an official university or TVET prospectus to highlight key numbers (candidate check — always verify the original page).</p>
-            <textarea id="prosp-input" rows="2" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs">${escapeHtml(state.prospectusText || '')}</textarea>
+            <textarea id="prosp-input" aria-label="Paste prospectus lines to parse" rows="2" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs">${escapeHtml(state.prospectusText || '')}</textarea>
             ${(() =>{
               const t = state.prospectusText || '';
               const aps = t.match(/\bAPS\s*(?:of|:|>=|at least)?\s*(\d{2})\b/i);
@@ -1594,7 +1594,7 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
                       <div id="cv-canvas-status" class="text-[11px] text-slate-500 mt-1">Optional: snap a printed CV photo here or upload/paste text on the right.</div>
                     </div>
                     <div class="space-y-2">
-                      <textarea id="cv-raw-text" rows="5" placeholder="Paste your previous CV text or load a file/photo..." class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs">${escapeHtml(state.cvRawText || '')}</textarea>
+                      <textarea id="cv-raw-text" aria-label="Paste your previous CV text" rows="5" placeholder="Paste your previous CV text or load a file/photo..." class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs">${escapeHtml(state.cvRawText || '')}</textarea>
                       <button type="button" id="cv-parse-btn" class="w-full py-2 rounded-xl bg-blue-700 text-white font-bold hover:bg-blue-800">Extract CV Details</button>
                     </div>
                   </div>
@@ -1754,7 +1754,7 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
         <h2 class="wq-h">What have you completed?</h2>
         <p class="wq-p">Finished studying? Pick your highest qualification and your field. Jobs that need a diploma or degree are shown separately from general jobs.</p>
         <div class="wq-row">
-          <label class="wq-lab">Highest qualification<select id="qual-level" class="wq-in"><option value="">Choose...</option>${M.LEVELS.map(l => `<option value="${l.key}" ${lvl === l.key ? 'selected' : ''}>${l.label}</option>`).join('')}</select></label>
+          <label class="wq-lab">Highest qualification<select id="qual-level" aria-label="Highest qualification" class="wq-in"><option value="">Choose...</option>${M.LEVELS.map(l => `<option value="${l.key}" ${lvl === l.key ? 'selected' : ''}>${l.label}</option>`).join('')}</select></label>
           <label class="wq-lab">Field of study<input id="qual-field" class="wq-in" type="text" maxlength="60" value="${escapeHtml(fld)}" placeholder="e.g. IT, Accounting, Engineering" /></label>
         </div>
         <div class="wq-chips" id="work-qual-chips">${chips.map(([k, l]) => `<button type="button" data-work-qual="${k}" class="wq-chip ${wq === k ? 'on' : ''}">${escapeHtml(l)}</button>`).join('')}</div>
@@ -1825,10 +1825,10 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
           <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2.5 text-xs">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="font-extrabold text-slate-900">Automatic Open-Job Search &amp; Profile Match ${liveFeedLoadedCount ? `<span class="ml-1 px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px]">Live Feed: +${liveFeedLoadedCount}</span>` : ''}</div>
-              <div class="flex flex-wrap gap-1.5"><button type="button" id="refresh-live-jobs-btn" class="px-2.5 py-1.5 rounded-lg bg-white text-slate-800 border border-slate-300 font-bold hover:bg-slate-100">Refresh Live Feed</button>${(state.jobSearchQuery || state.savedJobsOnly || state.closingSoonOnly || state.autoMatchJobsOnly || (state.jobProvinceFilter && state.jobProvinceFilter !== 'ALL')) ? '<button type="button" id="clear-job-filters-btn" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-800 border border-rose-200 font-bold hover:bg-rose-100">Reset Filters</button>' : ''}<button type="button" id="export-saved-jobs-csv-btn" class="px-2.5 py-1.5 rounded-lg bg-white text-slate-800 border border-slate-300 font-bold hover:bg-slate-100">Export CSV</button><button type="button" id="closing-soon-jobs-btn" class="px-2.5 py-1.5 rounded-lg font-bold border ${state.closingSoonOnly ? 'bg-amber-700 text-white border-amber-700' : 'bg-white text-slate-800 border-slate-300 hover:bg-slate-100'}">Closing ≤7d</button><button type="button" id="saved-jobs-only-btn" class="px-2.5 py-1.5 rounded-lg font-bold border ${state.savedJobsOnly ? 'bg-blue-700 text-white border-blue-700' : 'bg-white text-slate-800 border-slate-300 hover:bg-slate-100'}">Saved Only (${(state.savedOpenJobs || []).length})</button><button type="button" id="auto-job-match-btn" class="px-3 py-1.5 rounded-lg font-bold border ${state.autoMatchJobsOnly ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-100 text-slate-800 border-slate-300'}">${state.autoMatchJobsOnly ? 'Auto-Matched to My Profile: ON' : 'Auto-Match to My Profile & Province'}</button></div>
+              <div class="flex flex-wrap gap-1.5"><button type="button" id="refresh-live-jobs-btn" class="px-2.5 py-1.5 rounded-lg bg-white text-slate-800 border border-slate-300 font-bold hover:bg-slate-100">Refresh Live Feed</button>${(state.jobSearchQuery || state.savedJobsOnly || state.closingSoonOnly || state.itEntryJobsOnly || state.autoMatchJobsOnly || (state.jobProvinceFilter && state.jobProvinceFilter !== 'ALL')) ? '<button type="button" id="clear-job-filters-btn" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-800 border border-rose-200 font-bold hover:bg-rose-100">Reset Filters</button>' : ''}<button type="button" id="export-saved-jobs-csv-btn" class="px-2.5 py-1.5 rounded-lg bg-white text-slate-800 border border-slate-300 font-bold hover:bg-slate-100">Export CSV</button><button type="button" id="it-entry-jobs-btn" aria-pressed="${state.itEntryJobsOnly ? 'true' : 'false'}" class="px-2.5 py-1.5 rounded-lg font-bold border ${state.itEntryJobsOnly ? 'bg-indigo-700 text-white border-indigo-700' : 'bg-white text-slate-800 border-slate-300 hover:bg-slate-100'}">IT &amp; Entry-Level</button><button type="button" id="closing-soon-jobs-btn" aria-pressed="${state.closingSoonOnly ? 'true' : 'false'}" class="px-2.5 py-1.5 rounded-lg font-bold border ${state.closingSoonOnly ? 'bg-amber-700 text-white border-amber-700' : 'bg-white text-slate-800 border-slate-300 hover:bg-slate-100'}">Closing ≤7d</button><button type="button" id="saved-jobs-only-btn" aria-pressed="${state.savedJobsOnly ? 'true' : 'false'}" class="px-2.5 py-1.5 rounded-lg font-bold border ${state.savedJobsOnly ? 'bg-blue-700 text-white border-blue-700' : 'bg-white text-slate-800 border-slate-300 hover:bg-slate-100'}">Saved Only (${(state.savedOpenJobs || []).length})</button><button type="button" id="auto-job-match-btn" aria-pressed="${state.autoMatchJobsOnly ? 'true' : 'false'}" class="px-3 py-1.5 rounded-lg font-bold border ${state.autoMatchJobsOnly ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-100 text-slate-800 border-slate-300'}">${state.autoMatchJobsOnly ? 'Auto-Matched to My Profile: ON' : 'Auto-Match to My Profile & Province'}</button></div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-              <input id="auto-job-search-input" type="text" value="${escapeHtml(state.jobSearchQuery || '')}" placeholder="Search open jobs by role, skill, or town (e.g. Technician, Clerk, IT, Mpumalanga, eMalahleni)..." class="sm:col-span-6 w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs font-semibold" />
+              <input id="auto-job-search-input" type="text" aria-label="Search open jobs" value="${escapeHtml(state.jobSearchQuery || '')}" placeholder="Search open jobs by role, skill, or town (e.g. Technician, Clerk, IT, Mpumalanga, eMalahleni)..." class="sm:col-span-6 w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs font-semibold" />
               <select id="job-province-filter" aria-label="Filter open jobs by province" class="sm:col-span-3 w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs font-semibold">
                 ${['ALL', 'Eastern Cape', 'Free State', 'Gauteng', 'KwaZulu-Natal', 'Limpopo', 'Mpumalanga', 'North West', 'Northern Cape', 'Western Cape'].map(pv => `<option value="${pv}" ${(state.jobProvinceFilter || 'ALL') === pv ? 'selected' : ''}>${pv === 'ALL' ? 'All 9 Provinces & National' : pv}</option>`).join('')}
               </select>
@@ -1855,6 +1855,7 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
               if (provFilter !== 'ALL') items = items.filter(w => `${w.province} ${w.town}`.toLowerCase().includes(provFilter.toLowerCase()) || String(w.province || '').toLowerCase() === 'south africa');
               if (q) items = items.filter(w => `${w.title} ${w.employer} ${w.town} ${w.province}`.toLowerCase().includes(q));
               if (state.savedJobsOnly) items = items.filter(w => savedSet.has(w.jobKey));
+              if (state.itEntryJobsOnly) items = items.filter(w => w.roleTrack === 'it_support' || w.roleTrack === 'entry_level' || /\b(it support|help\s*desk|technician|junior|intern|learnership|graduate|entry|clerk|assistant|trainee)\b/i.test(w.title || ''));
               if (state.closingSoonOnly) items = items.filter(w => {
                 const m = String(w.closing || '').match(/(\d{4}-\d{2}-\d{2})/);
                 if (!m) return false;
@@ -1880,7 +1881,7 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
               return `<div class="md:col-span-2 text-[11px] font-semibold text-slate-600">Showing <strong>${items.length}</strong> of <strong>${totalActive}</strong> active open job${totalActive === 1 ? '' : 's'} (expired roles automatically hidden).</div>` + items.map(w =>`
               <article class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2 text-xs">
                 <div class="flex flex-wrap items-center justify-between gap-1.5">
-                  <div class="font-bold text-teal-700">${escapeHtml(w.employer)}</div>
+                  <div class="font-bold text-teal-700">${escapeHtml(w.employer)}${w.roleTrack === 'it_support' ? ' <span class="ml-1 px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-900 text-[10px] font-extrabold">IT Support</span>' : (w.roleTrack === 'entry_level' ? ' <span class="ml-1 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-900 text-[10px] font-extrabold">Entry-Level</span>' : '')}</div>
                   <div class="flex flex-wrap items-center gap-1">
                     ${(() => { const _smp = window.MZSelectors && window.MZSelectors.isSampleJob(w); return _smp ? '<span class="px-2 py-0.5 rounded border text-[10px] font-bold bg-amber-50 text-amber-900 border-amber-300">Sample Example (Not Live)</span>' : `<span class="px-2 py-0.5 rounded border text-[10px] font-bold ${w.freshness.badgeClass}">${escapeHtml(w.freshness.label)}</span>${w.matchScore > 0 ? `<span class="px-2 py-0.5 rounded bg-blue-50 text-blue-900 border border-blue-200 text-[10px] font-bold">Profile Match ${w.matchScore}%</span>` : ''}`; })()}
                   </div>
@@ -2142,7 +2143,7 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
     function safeRender() {
       try {
         repairState(state);
-        document.querySelectorAll('[data-tab]').forEach(b =>b.classList.toggle('active', b.dataset.tab === state.tab));
+        document.querySelectorAll('[data-tab]').forEach(b => { const isAct = b.dataset.tab === state.tab; b.classList.toggle('active', isAct); if (isAct) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
         const m = document.getElementById('app-main');
         if (!m) return;
         if (state.tab === 'results') m.innerHTML = toTrustedHtml(renderResults());
@@ -2884,7 +2885,8 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
       const esjc = document.getElementById('export-saved-jobs-csv-btn');
       if (esjc) esjc.addEventListener('click', exportOpenJobsCsv);
       const cjf = document.getElementById('clear-job-filters-btn');
-      if (cjf) cjf.addEventListener('click', () => { state.jobSearchQuery = ''; state.savedJobsOnly = false; state.closingSoonOnly = false; state.autoMatchJobsOnly = false; state.jobProvinceFilter = 'ALL'; saveState(); render(); showToast('Cleared all open-job filters.'); });
+      const iej = document.getElementById('it-entry-jobs-btn'); if (iej) iej.addEventListener('click', () => { state.itEntryJobsOnly = !state.itEntryJobsOnly; saveState(); render(); });
+      if (cjf) cjf.addEventListener('click', () => { state.jobSearchQuery = ''; state.savedJobsOnly = false; state.closingSoonOnly = false; state.itEntryJobsOnly = false; state.autoMatchJobsOnly = false; state.jobProvinceFilter = 'ALL'; saveState(); render(); showToast('Cleared all open-job filters.'); });
       const csc = document.getElementById('copy-scam-checklist-btn');
       if (csc) csc.addEventListener('click', copyScamChecklist);
       document.querySelectorAll('[data-copy-job-url]').forEach(b => b.addEventListener('click', () => {
@@ -2924,7 +2926,7 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
       const jss = document.getElementById('job-sort-select');
       if (jss) jss.addEventListener('change', e => { state.jobSortBy = e.target.value; saveState(); render(); });
       document.querySelectorAll('[data-empty-reset-jobs]').forEach(b => b.addEventListener('click', () => {
-        state.jobSearchQuery = ''; state.savedJobsOnly = false; state.closingSoonOnly = false; state.autoMatchJobsOnly = false; state.jobProvinceFilter = 'ALL'; saveState(); render();
+        state.jobSearchQuery = ''; state.savedJobsOnly = false; state.closingSoonOnly = false; state.itEntryJobsOnly = false; state.autoMatchJobsOnly = false; state.jobProvinceFilter = 'ALL'; saveState(); render();
         showToast('Cleared all open-job filters.');
       }));
       document.querySelectorAll('[data-save-job-id]').forEach(b => b.addEventListener('click', () => {

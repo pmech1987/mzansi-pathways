@@ -325,3 +325,39 @@ test('MZBursaryMatch.matchRoutes ranks official bursaries accurately for low-inc
   assert.equal(rows[0].id, 'nsfas', 'Low-income profile should rank NSFAS first');
   assert.ok(rows.every(r => r.officialUrl.startsWith('https://') && r.badge && r.reason), 'Every matched bursary must carry an HTTPS portal URL, badge, and reason');
 });
+
+test('v147 Study empty state offers 1-tap reset button and MZFreshness distinguishes pending_review rows', () => {
+  const { ctx, getEl } = bootAllIndexScriptsInVm();
+  const mainEl = getEl('app-main');
+  vm.runInContext(`state.tab = 'study'; state.studyF = { q: 'zzzzzz_no_such_course_999' }; render();`, ctx);
+  const html = mainEl.innerHTML || '';
+  assert.ok(html.includes('data-empty-reset-study="1"'), 'Expected 1-tap Clear all filters button in Study 0-results state');
+  const sum = ctx.MZFreshness.summarize(
+    [{ id: 'up', name: 'University of Pretoria', short: 'UP', province: 'Gauteng', type: 'University' }],
+    { institutions: [{ id: 'up', programmes: [{ id: 'up_cs', status: 'pending_review', updatedAt: '2026-11-28' }] }] },
+    {}
+  );
+  assert.ok(sum.rows[0].badge.includes('Official (pending review: 1)'), 'Expected pending_review badge, got: ' + sum.rows[0].badge);
+});
+
+test('v148 TVET college cards link to national DHET TVET programmes instead of showing None loaded yet', async () => {
+  const { ctx, getEl } = bootAllIndexScriptsInVm();
+  if (ctx.MZDATA && typeof ctx.MZDATA.load === 'function') await ctx.MZDATA.load();
+  const mainEl = getEl('app-main');
+  vm.runInContext(`state.tab = 'study'; state.instOpen = true; state.instType = 'TVET'; state.instQ = ''; state.instProv = ''; state.instMatchOnly = false; render();`, ctx);
+  const html = mainEl.innerHTML || '';
+  assert.ok(html.includes('data-study-inst="tvet_national"'), 'TVET college cards should link to national DHET TVET courses');
+  assert.ok(html.includes('national DHET TVET courses'), 'TVET college cards should explain national DHET TVET courses');
+  assert.ok(!html.includes('CONTRIBUTING.md'), 'TVET college cards must not show developer CONTRIBUTING.md text');
+});
+
+test('v149 MZFreshness recognizes national TVET coverage for individual TVET colleges', () => {
+  const { ctx } = bootAllIndexScriptsInVm();
+  const cat = ctx.MZCAT.load();
+  const sum = ctx.MZFreshness.summarize(
+    [{ id: 'cct', name: 'College of Cape Town (TVET)', short: 'CCT', province: 'Western Cape', type: 'TVET' }],
+    cat,
+    {}
+  );
+  assert.ok(sum.rows[0].badge.includes('National TVET (16 courses)'), 'Expected TVET college to show National TVET coverage, got: ' + sum.rows[0].badge);
+});

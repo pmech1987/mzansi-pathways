@@ -50,7 +50,15 @@ STEPS = [('data files are valid and safe', ['scripts/validate_data.py']),
          ('v141 1200x630 WhatsApp/OpenGraph share card, self-hosted Inter fonts & freshness dashboard', ['scripts/test_v141_share_card.py']),
          ('v142 AI extraction agreement stats (Roadmap #6) & offline Subject Boost Simulator', ['scripts/test_v142_extraction_stats_and_whatif.py']),
          ('v143 real-browser 360px visual CI (Roadmap #4) & offline Subject-Choice Impact Guard', ['scripts/test_v143_subject_guard_and_visual_ci.py']),
-         ('v144 offline Funding & Bursary Route Matcher (bursary_match.js)', ['scripts/test_v144_bursary_matcher.py'])]
+         ('v144 offline Funding & Bursary Route Matcher (bursary_match.js)', ['scripts/test_v144_bursary_matcher.py']),
+         ('v147 official 2027 sources, verified SA ATS boards & 3 UX/a11y fixes', ['scripts/test_v147_round_improvements.py']),
+         ('v148 TVET national programme linkage, UKZN/NWU/TUT 2027 PDFs & provincial ATS keywords', ['scripts/test_v148_tvet_linkage_and_sources.py']),
+         ('v149 UFS/DUT/UWC 2027 PDFs, foreign-remote job filter, study-search a11y & TVET freshness', ['scripts/test_v149_sources_jobs_and_fixes.py']),
+         ('v150 10 confirmed 2027 PDFs, IT/Entry-Level job badges & 5 TalkBack aria-labels', ['scripts/test_v150_milestone_sources_and_a11y.py']),
+         ('v151 VUT 2027 PDF (11 confirmed), UMP closing date, IT/Entry-Level job filter & qual-level a11y', ['scripts/test_v151_vut_ump_and_it_filter.py']),
+         ('v152 SMU closing date, dark-mode indigo badge contrast & Work filter aria-pressed states', ['scripts/test_v152_dark_badges_and_work_a11y.py']),
+         ('v153 UNISA 2027 PDF, Wits/SU dates, Entersekt ATS & WCAG a11y fixes', ['scripts/test_v153_sources_ats_and_a11y.py']),
+         ('v154 multi-key Gemini rotation pool (GEMINI_API_KEY + _1.._4)', ['scripts/test_v154_gemini_key_rotation.py'])]
 
 
 def main():
@@ -80,7 +88,8 @@ def main():
         bad += bool(r5.returncode)
     else:
         print('SKIP site tests (node is not installed)')
-    print('\nALL CHECKS PASSED' if not bad else '\n%d STEP(S) FAILED' % bad)
+    total_gates = len(STEPS) + (5 if shutil.which('node') else 0)
+    print('\nALL CHECKS PASSED (%d/%d gates passed)' % (total_gates - bad, total_gates) if not bad else '\n%d STEP(S) FAILED' % bad)
     return 1 if bad else 0
 
 

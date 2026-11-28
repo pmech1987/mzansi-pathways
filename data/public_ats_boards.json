@@ -1,9 +1,14 @@
 {
   "schemaVersion": 1,
-  "notice": "Public, official company ATS job board slugs (Greenhouse JSON API \u2014 zero scraping, direct employer links). Add South African employer slugs here to auto-index their open roles.",
+  "notice": "Public, official company ATS job board slugs (Greenhouse JSON API — zero scraping, direct employer links). Add South African employer slugs here to auto-index their open roles.",
   "greenhouseBoards": [
     {
-      "slug": "takealot",
+      "slug": "takealotcom",
+      "employer": "takealot.com",
+      "defaultProvince": "Western Cape"
+    },
+    {
+      "slug": "takealotgroup",
       "employer": "Takealot Group",
       "defaultProvince": "Western Cape"
     },
@@ -15,6 +20,21 @@
     {
       "slug": "yoco",
       "employer": "Yoco",
+      "defaultProvince": "Western Cape"
+    },
+    {
+      "slug": "alxafrica",
+      "employer": "ALX South Africa",
+      "defaultProvince": "Gauteng"
+    },
+    {
+      "slug": "impact",
+      "employer": "impact.com (South Africa)",
+      "defaultProvince": "Western Cape"
+    },
+    {
+      "slug": "entersekt",
+      "employer": "Entersekt",
       "defaultProvince": "Western Cape"
     }
   ],
@@ -32,7 +52,22 @@
     "polokwane",
     "bloemfontein",
     "gqeberha",
-    "remote"
+    "remote",
+    "sandton",
+    "centurion",
+    "midrand",
+    "stellenbosch",
+    "umhlanga",
+    "east london",
+    "kimberley",
+    "rustenburg",
+    "western cape",
+    "eastern cape",
+    "free state",
+    "limpopo",
+    "north west",
+    "northern cape",
+    "hybrid"
   ],
   "leverBoards": [
     {

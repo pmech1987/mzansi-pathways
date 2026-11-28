@@ -128,3 +128,10 @@ body.dark-mode .mz-boost-base{color:#cbd5e1}
 /* v144: Offline Funding & Bursary Route Matcher (#v144-bursary-box) */
 .mz-bursary-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .mz-bursary-link{display:inline-flex;align-items:center;text-decoration:none}
+
+/* v152: Dark-mode contrast for IT Support indigo badge */
+body.dark-mode .bg-indigo-100{background-color:#1e1b4b;color:#e0e7ff;border-color:#4f46e5}
+
+/* v153: Dark-mode contrast for sky and violet badges (closes remaining bg-*-100 gaps) */
+body.dark-mode .bg-sky-100{background-color:#0c4a6e;color:#e0f2fe;border-color:#0284c7}
+body.dark-mode .bg-violet-100{background-color:#2e1065;color:#ede9fe;border-color:#7c3aed}

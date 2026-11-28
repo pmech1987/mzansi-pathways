@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "generatedAtSAST": "2026-11-28T16:04:13.434763+02:00",
-  "buildTag": "e4cdcf652f5e",
+  "generatedAtSAST": "2026-11-28T19:59:26.940197+02:00",
+  "buildTag": "e999851923a0",
   "assetCount": 47,
   "assets": {
     "css/civic_mobile_a11y.css": {
@@ -17,8 +17,8 @@
       "bytes": 4671
     },
     "css/mzansi_polish.css": {
-      "sri": "sha384-CjjUEIKybdwF8oXexGt0JlHj4lp3M14amo7NlkmxenQnhs8PXTEbfYhHItD6niWb",
-      "bytes": 9625
+      "sri": "sha384-MCIBw8TgvLczgcopIfrcfKDVBcy3RZ4NphvkgrLjk4QIhcL/qDzgFu+2SvfR0WNd",
+      "bytes": 10046
     },
     "css/mzansi_ui.css": {
       "sri": "sha384-YaS7SWU4qauLSjEusxB03eFJ0mJOTe4bG0jeU7ZOC/IZSMV2i2YiMKbfts5N3viJ",
@@ -41,8 +41,8 @@
       "bytes": 3242
     },
     "js/app.js": {
-      "sri": "sha384-6YO9Pcw0wdema0sghONg2UoMLbqkG+rZv/Zi6x7WSrGPr9VIp6VvsgT7cgBoVyL4",
-      "bytes": 294325
+      "sri": "sha384-Vj1bUSvzUnmd8Og8fOxJsRMLD/AvhKIzZlFsst/6EWxWaGNVnS0TwxYD7RYiiLTE",
+      "bytes": 296077
     },
     "js/backup.js": {
       "sri": "sha384-VYFgTKHz4YWD6fkqwQhv6AWqd6zbRDa9HRGfiyk4EtlTeoSNAgs3ERN/7c6Ar+I4",
@@ -53,12 +53,12 @@
       "bytes": 148
     },
     "js/calendar.js": {
-      "sri": "sha384-rOucfztjOD4vLWEL2ZpRCIsuhCPD/Jsk+LWIAL2BE9mP7+M3PcU6elYj0KiL1scG",
-      "bytes": 7273
+      "sri": "sha384-CyUDs4uk5IEFh9pnacXnCj4LTmyXWGDNHZXd5McocE6iq0waINASJeJEbUTWiElD",
+      "bytes": 7509
     },
     "js/catalogue.js": {
-      "sri": "sha384-o5a7FQkkcy0CSc2Lt5o5lq3iD0gQOE9359i6kMD+wtR1/XvYu7yKbTiAwP4HUH5R",
-      "bytes": 51600
+      "sri": "sha384-qUtZUH2/yUKDvtN+B9l2KqiBw1QqMuNk8azFEODZLBfeO+E6HYDYspEl4xCgYsql",
+      "bytes": 52015
     },
     "js/catalogue_data.js": {
       "sri": "sha384-g2oNcnNnazVxEpNFxloMZwSwiGmBEa4/so3ShZZEqnggXPzE9SfRL1Ni2kUrOIo8",
@@ -121,12 +121,12 @@
       "bytes": 8812
     },
     "js/modules/freshness.js": {
-      "sri": "sha384-oOf0SQry0O4XdHi4tfT0PPsGr5/a6rkHhxZXXsIuOoRKoROySlfgfwTbq9JSecjH",
-      "bytes": 7393
+      "sri": "sha384-ENTaGIyAEArXyguVjPf7PSm1zUgvGJoj2Etjfte4b/dSIUfBN8iPoObKDObswcgk",
+      "bytes": 8196
     },
     "js/modules/funding.js": {
-      "sri": "sha384-xUkH2hWYLfVmbXspAfbWlQdWdlgd7v4mfAB3oUo5kxGzim+NntpIiBlsOXyyOhcT",
-      "bytes": 16046
+      "sri": "sha384-lKuAgoormhxAv6Nd67mNUjDd+dExUTmREQyva9ubtZKd6RJsJUZwHLY/H9TWlpPI",
+      "bytes": 17201
     },
     "js/modules/results.js": {
       "sri": "sha384-5dPWezRCgqgQCFhb5r9ArJAx1ZglewEvKjQzt40naymqhAeGLlcgLLweRUZ5tLZO",
@@ -189,7 +189,7 @@
       "bytes": 9309
     },
     "sw.js": {
-      "sri": "sha384-XNz83rQsiEC0yH141BUXVQfP8ZZ/3/eOlU4exIWfMK2nfuJ+6mcrc/7J9oTuE0KH",
+      "sri": "sha384-+zNbEwmViOE5t7oAMMnFbKlcZU9TGypXBbAAP74DJZbY8xvJ8lVRtfN/FScmJxbg",
       "bytes": 6719
     }
   }
