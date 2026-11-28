@@ -1,0 +1,2 @@
+pdf.js (pdfjs-dist) 6.2.108, legacy build, Apache-2.0. Used only to read text from a PDF CV on the device.
+Update with scripts/fetch_vendor.sh.

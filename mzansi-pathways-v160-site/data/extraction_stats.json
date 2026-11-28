@@ -1,0 +1,15 @@
+{
+ "schemaVersion": 1,
+ "tuneMinRows": 3,
+ "tuneThreshold": 0.75,
+ "summary": {
+  "institutionsTracked": 0,
+  "totalRows": 0,
+  "autoExtracted": 0,
+  "aiChecked": 0,
+  "aiRulesAgree": 0,
+  "overallAgreeRate": null,
+  "institutionsNeedingPromptTuning": []
+ },
+ "institutions": []
+}

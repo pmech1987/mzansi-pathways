@@ -1,0 +1,46 @@
+name: CI
+
+# Runs every check on every push to main and on every pull request, so a human change is gated exactly like a bot change.
+# Read-only: it cannot change code or data, and it is given no credentials.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install PDF and OCR tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq poppler-utils tesseract-ocr tesseract-ocr-afr
+          pip install -r requirements.txt
+      - name: Shell scripts parse
+        run: for f in scripts/*.sh; do bash -n "$f"; done
+      - name: Every check (data, security audit, SRI, workflows, service worker, browser logic)
+        run: |
+          python3 scripts/run_all_checks.py
+          node tests/run.mjs
+      - name: Summary
+        if: always()
+        run: echo "CI finished. If it is red, run python3 scripts/run_all_checks.py on your computer to see the same failure." >> "$GITHUB_STEP_SUMMARY"
