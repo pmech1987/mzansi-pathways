@@ -58,7 +58,8 @@ STEPS = [('data files are valid and safe', ['scripts/validate_data.py']),
          ('v151 VUT 2027 PDF (11 confirmed), UMP closing date, IT/Entry-Level job filter & qual-level a11y', ['scripts/test_v151_vut_ump_and_it_filter.py']),
          ('v152 SMU closing date, dark-mode indigo badge contrast & Work filter aria-pressed states', ['scripts/test_v152_dark_badges_and_work_a11y.py']),
          ('v153 UNISA 2027 PDF, Wits/SU dates, Entersekt ATS & WCAG a11y fixes', ['scripts/test_v153_sources_ats_and_a11y.py']),
-         ('v154 multi-key Gemini rotation pool (GEMINI_API_KEY + _1.._4)', ['scripts/test_v154_gemini_key_rotation.py'])]
+         ('v154 multi-key Gemini rotation pool (GEMINI_API_KEY + _1.._4)', ['scripts/test_v154_gemini_key_rotation.py']),
+         ('v155 Gemini 2026 model fallback, data-refresh pip deps & Termux SAST fallback', ['scripts/test_v155_live_ci_and_gemini_models.py'])]
 
 
 def main():

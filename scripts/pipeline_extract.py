@@ -211,18 +211,69 @@ def call_anthropic(prompt, key, model):
         raise
 
 
+GEMINI_DEFAULT = 'gemini-2.5-flash-lite'
+GEMINI_FALLBACKS = ('gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash')
+_DISCOVERED_GEMINI_MODEL = {}
+
+
+def discover_gemini_flash_model(key):
+    """Query /v1beta/models to find a live text flash model supporting generateContent for this key."""
+    if key in _DISCOVERED_GEMINI_MODEL:
+        return _DISCOVERED_GEMINI_MODEL[key]
+    req = urllib.request.Request(
+        'https://generativelanguage.googleapis.com/v1beta/models',
+        headers={'x-goog-api-key': key, 'User-Agent': 'MzansiPathways/1.0'},
+    )
+    try:
+        with _C.safe_open(req, timeout=20, allow_hosts=AI_HOSTS) as r:
+            data = json.loads(r.read().decode('utf-8', 'replace'))
+    except Exception:
+        return None
+    skip = ('-tts', '-image', '-audio', 'embedding', 'aqa', 'vision', 'robotics')
+    cands = []
+    for m in data.get('models', []):
+        methods = m.get('supportedGenerationMethods') or []
+        if 'generateContent' not in methods:
+            continue
+        name = (m.get('name') or '').replace('models/', '').strip()
+        low = name.lower()
+        if not low.startswith('gemini-') or 'flash' not in low or any(s in low for s in skip):
+            continue
+        cands.append(name)
+    picked = cands[0] if cands else None
+    if picked:
+        _DISCOVERED_GEMINI_MODEL[key] = picked
+    return picked
+
+
 def call_gemini(prompt, key, model):
     """Google Gemini API (has a free tier, no card needed). Key from aistudio.google.com."""
     payload = {'contents': [{'parts': [{'text': prompt}]}], 'generationConfig': {'temperature': 0, 'responseMimeType': 'application/json'}}
     hdrs = {'x-goog-api-key': key, 'content-type': 'application/json'}
-    try:
-        d = _post_json('https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent' % model, hdrs, payload)
-    except urllib.error.HTTPError as e:
-        if e.code == 404 and model != 'gemini-2.0-flash':
-            d = _post_json('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent', hdrs, payload)
-        else:
+    chain = [model]
+    if model == 'gemini-2.5-flash':
+        chain.append('gemini-2.0-flash')
+    for fb in GEMINI_FALLBACKS:
+        if fb not in chain:
+            chain.append(fb)
+    last_err = None
+    d = None
+    for m in chain:
+        try:
+            d = _post_json('https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent' % m, hdrs, payload)
+            break
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                last_err = e
+                continue
             raise
-    cands = d.get('candidates') or []
+    if d is None:
+        auto_m = discover_gemini_flash_model(key)
+        if auto_m and auto_m not in chain:
+            d = _post_json('https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent' % auto_m, hdrs, payload)
+        elif last_err is not None:
+            raise last_err
+    cands = (d or {}).get('candidates') or []
     return ''.join(p.get('text', '') for p in (cands[0].get('content', {}).get('parts', []) if cands else []))
 
 
@@ -244,7 +295,7 @@ def get_gemini_keys(env=None):
     return keys
 
 
-def make_gemini_rotator(keys, model='gemini-2.5-flash', caller=None):
+def make_gemini_rotator(keys, model=GEMINI_DEFAULT, caller=None):
     """Return a callable(prompt)->text that automatically rotates through multiple Gemini API keys on 429/quota or 401/403."""
     fn = call_gemini if caller is None else caller
     pool = list(keys)
@@ -316,7 +367,7 @@ def llm_extract(pages, wanted_pages, call=None):
         prov = llm_provider()
         if not prov:
             return None
-        model = os.environ.get('MZ_LLM_MODEL') or (ANTHROPIC_DEFAULT if prov == 'anthropic' else 'gemini-2.5-flash')
+        model = os.environ.get('MZ_LLM_MODEL') or (ANTHROPIC_DEFAULT if prov == 'anthropic' else GEMINI_DEFAULT)
         if prov == 'anthropic':
             key = os.environ.get('ANTHROPIC_API_KEY')
             if not key:

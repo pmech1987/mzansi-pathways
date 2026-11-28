@@ -34,7 +34,7 @@ def check(call=None, env=None):
     for key in keys:
         if key != key.strip() or any(c in key for c in '\r\n \t"\''):
             return False, 'The %s secret contains whitespace or quotes. Re-paste it without them.' % prov
-    model = env.get('MZ_LLM_MODEL') or (X.ANTHROPIC_DEFAULT if prov == 'anthropic' else 'gemini-2.5-flash')
+    model = env.get('MZ_LLM_MODEL') or (X.ANTHROPIC_DEFAULT if prov == 'anthropic' else X.GEMINI_DEFAULT)
     if call is None:
         if prov == 'anthropic':
             call = lambda q: X.call_anthropic(q, keys[0], model)

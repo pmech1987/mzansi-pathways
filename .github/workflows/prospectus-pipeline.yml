@@ -95,7 +95,7 @@ jobs:
       - name: Summary
         if: always()
         run: |
-          { echo '### Prospectus pipeline'; echo '```'; cat pipeline.log 2>/dev/null; echo '```'; echo; echo 'Full row-by-row report: reports/pipeline_report.md'; } >> "$GITHUB_STEP_SUMMARY"
+          { echo '### Prospectus pipeline'; echo '```'; cat pipeline.log 2>/dev/null || true; echo '```'; echo; echo 'Full row-by-row report: reports/pipeline_report.md'; } >> "$GITHUB_STEP_SUMMARY"
       - name: Commit
         run: |
           bash scripts/push_data.sh "data: prospectus pipeline $(date -u +%F)" data reports js/catalogue_data.js

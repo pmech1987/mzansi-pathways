@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "generatedAtSAST": "2026-11-28T19:59:26.940197+02:00",
-  "buildTag": "e999851923a0",
+  "generatedAtSAST": "2026-11-28T20:23:41.293281+02:00",
+  "buildTag": "8fed492f81e6",
   "assetCount": 47,
   "assets": {
     "css/civic_mobile_a11y.css": {
@@ -189,7 +189,7 @@
       "bytes": 9309
     },
     "sw.js": {
-      "sri": "sha384-+zNbEwmViOE5t7oAMMnFbKlcZU9TGypXBbAAP74DJZbY8xvJ8lVRtfN/FScmJxbg",
+      "sri": "sha384-b/IxgZQwTwNcpY9M+iSgGP7m467xdeIl4V0Odwce/v0X8KCLaqBiYcobDH0+WeE9",
       "bytes": 6719
     }
   }

@@ -9,9 +9,12 @@ import json
 import os
 import re
 from pathlib import Path
-from zoneinfo import ZoneInfo
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-SAST = ZoneInfo("Africa/Johannesburg")
+try:
+    SAST = ZoneInfo("Africa/Johannesburg")
+except ZoneInfoNotFoundError:
+    SAST = dt.timezone(dt.timedelta(hours=2), "SAST")
 
 
 def atomic_write_text(path: Path, text: str, encoding: str = "utf-8") -> None:

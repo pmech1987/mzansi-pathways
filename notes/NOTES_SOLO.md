@@ -31,3 +31,5 @@
 - **v153 (Round 7)**: Added UNISA 2027 `.ac.za` PDF (12th confirmed), recorded Wits (`2026-09-30`) and SU (`2026-07-31`) closing dates, added Entersekt Greenhouse ATS board (8th verified board), closed `.bg-sky-100`/`.bg-violet-100` dark-mode contrast gaps, added WCAG `aria-current="page"` on active tabs, and added explicit `for`/`aria-label` on `#popia-age-chk`.
 
 - **v154**: Wired 4-key Gemini rotation pool (`GEMINI_API_KEY`, `GEMINI_API_KEY_2`, `GEMINI_API_KEY_3`, `GEMINI_API_KEY_4`) into `scripts/pipeline_extract.py`, `scripts/check_ai_key.py`, and `.github/workflows/prospectus-pipeline.yml`, scaling default free-tier cap to `40 × keys` (160 pages/run).
+
+- **v155**: Fixed Gemini 404 on new keys (`gemini-2.5-flash-lite` default + `gemini-3.5-flash-lite`/`gemini-3.8-flash` + `/v1beta/models` auto-discovery), added `pip install -r requirements.txt` to `data-refresh.yml` (unblocking 117+ live SA jobs), fixed `cat *.log || true` in workflow summaries, and added UTC+2 `SAST` fallback in `autonomous_ops.py` for Termux.
