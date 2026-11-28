@@ -60,7 +60,8 @@ STEPS = [('data files are valid and safe', ['scripts/validate_data.py']),
          ('v153 UNISA 2027 PDF, Wits/SU dates, Entersekt ATS & WCAG a11y fixes', ['scripts/test_v153_sources_ats_and_a11y.py']),
          ('v154 multi-key Gemini rotation pool (GEMINI_API_KEY + _1.._4)', ['scripts/test_v154_gemini_key_rotation.py']),
          ('v155 Gemini 2026 model fallback, data-refresh pip deps & Termux SAST fallback', ['scripts/test_v155_live_ci_and_gemini_models.py']),
-         ('v156 pipeline test isolation, fonttools & inline SA table-row extraction', ['scripts/test_v156_pipeline_isolation_and_table_rows.py'])]
+         ('v156 pipeline test isolation, fonttools & inline SA table-row extraction', ['scripts/test_v156_pipeline_isolation_and_table_rows.py']),
+         ('v157 pipeline_state.json reset & docs/rows defense-in-depth', ['scripts/test_v157_pipeline_state_reset.py'])]
 
 
 def main():

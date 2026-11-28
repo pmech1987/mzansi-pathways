@@ -35,7 +35,7 @@ class Base(unittest.TestCase):
                     yr = int(fn[:-5])
                     C.save(os.path.join(pdir, fn), {'schemaVersion': 1, 'intakeYear': yr, 'programmes': []})
         if os.path.exists(C.path('pipeline_state.json')):
-            C.save(C.path('pipeline_state.json'), {'schemaVersion': 1, 'rows': {}})
+            os.remove(C.path('pipeline_state.json'))
         self.pdf = os.path.join(self.tmp, 'sample.pdf'); M.build(self.pdf)
         self._saved_env = {k: os.environ.pop(k, None) for k in ('ANTHROPIC_API_KEY', 'GEMINI_API_KEY', 'GEMINI_API_KEY_1', 'GEMINI_API_KEY_2', 'GEMINI_API_KEY_3', 'GEMINI_API_KEY_4', 'GEMINI_API_KEY_TWO', 'GEMINI_API_KEY_THREE', 'GEMINI_API_KEY_FOUR')}
         os.environ['MZ_TODAY'] = '2026-11-26'; os.environ['MZ_MIN_RUNS'] = '2'
