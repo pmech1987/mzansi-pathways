@@ -257,7 +257,7 @@
         <details class="mz-notes"><summary>Notes and source</summary><div class="text-[11px] mt-1"><a class="underline font-bold" href="./check_prospectus.html">Spot a mistake? Check the prospectus yourself</a></div>${p.note ? `<div class="text-[11px] text-slate-600 mt-1">${esc(p.note)}</div>` : ''}<div class="text-[10px] text-slate-500 mt-1">${p.status === 'pending_review' ? esc('Read from the prospectus (' + (p.sourceDoc || 'document') + (p.sourcePage ? ', ' + p.sourcePage : '') + '). Not yet checked by a second person: confirm on the official page.') : ev.indicative ? 'INDICATIVE typical requirement, not a copy of this year\'s prospectus. Confirm APS, subjects and whether LO counts on the official page.' : esc('Source: ' + (p.sourceDoc || '') + (p.sourcePage ? ', ' + p.sourcePage : ''))}</div></details>
         <div class="flex flex-wrap gap-2 pt-1 border-t border-slate-100">
           <a href="${esc(inst.url)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white font-bold">Official site ↗</a>
-          <button type="button" data-study-plan="${esc(p.id)}" class="px-3 py-1.5 rounded-xl bg-blue-50 text-blue-900 border border-blue-200 font-bold">Add to Plan</button>
+          <button type="button" data-study-plan="${esc(p.id)}" aria-pressed="${(opts.saved || []).includes(p.id) ? 'true' : 'false'}" class="px-3 py-1.5 rounded-xl border font-bold ${(opts.saved || []).includes(p.id) ? 'bg-emerald-700 text-white border-emerald-700' : 'bg-blue-50 text-blue-900 border-blue-200'}">${(opts.saved || []).includes(p.id) ? '✓ In my Plan' : 'Add to Plan'}</button>
           <button type="button" data-study-cmp="${esc(p.id)}" class="px-3 py-1.5 rounded-xl border font-bold ${(opts.cmp || []).includes(p.id) ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 text-slate-700 border-slate-200'}">${(opts.cmp || []).includes(p.id) ? '✓ Comparing' : 'Compare'}</button>
         </div>`;
   }
@@ -350,34 +350,51 @@
 
   // ---------------------------------------------------------------- universities ranked for MY marks
   // One entry per institution: how many of its courses I likely qualify for, how many are close, how many it lists.
-  function uniSummary(subs, E, f) {
+  function uniSummary(subs, E, f, homeProv) {
     const q = query(subs, E, { type: f.type, show: 'all' }), by = {};
+    const hp = String(homeProv || '').trim().toLowerCase();
     q.rows.forEach(r => {
       const o = by[r.inst.id] || (by[r.inst.id] = { inst: r.inst, yes: 0, close: 0, total: 0 });
       o.total++;
       if (r.ev.tier === 'qualify' || r.ev.tier === 'open') o.yes++; else if (r.ev.tier === 'close') o.close++;
     });
     const list = Object.values(by);
-    list.sort((a, b) => (b.yes - a.yes) || (b.close - a.close) || a.inst.name.localeCompare(b.inst.name));
+    const isNear = x => hp && String(x.inst.province || '').toLowerCase() === hp ? 1 : 0;
+    list.sort((a, b) => (b.yes - a.yes) || (b.close - a.close) || (isNear(b) - isNear(a)) || a.inst.name.localeCompare(b.inst.name));
     return { list, complete: !!q.me.nsc.complete };
   }
-  function uniRow(u, complete) {
+  function uniRow(u, complete, homeProv) {
+    const hp = String(homeProv || '').trim().toLowerCase();
+    const near = hp && String(u.inst.province || '').toLowerCase() === hp;
+    const mode = complete ? (u.yes > 0 ? 'yes' : (u.close > 0 ? 'close' : 'all')) : 'all';
     const nums = complete
-      ? `<span class="font-extrabold ${u.yes ? 'text-emerald-800' : 'text-slate-700'}">${u.yes} you likely qualify for</span> · <span class="font-semibold text-slate-600">${u.close} close · ${u.total} listed</span>`
+      ? `<span class="font-extrabold ${u.yes ? 'text-emerald-800' : (u.close ? 'text-amber-900' : 'text-slate-700')}">${u.yes} you likely qualify for</span> · <span class="font-semibold text-slate-600">${u.close} close · ${u.total} listed</span>`
       : `<span class="font-semibold text-slate-600">${u.total} courses listed</span>`;
-    return `<button type="button" data-study-uni="${esc(u.inst.id)}" class="w-full text-left px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 min-h-[48px]">
-      <span class="block font-extrabold text-slate-900 text-sm">${esc(u.inst.name)}${u.inst.short && u.inst.short !== 'TVET' ? ' (' + esc(u.inst.short) + ')' : ''}</span>
+    const nearTag = near ? ' <span class="ml-1 px-1.5 py-0.5 rounded-full bg-teal-100 text-teal-900 text-[10px] font-bold">Near home</span>' : '';
+    return `<button type="button" data-study-uni="${esc(u.inst.id)}" data-study-mode="${mode}" class="w-full text-left px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 min-h-[48px]">
+      <span class="block font-extrabold text-slate-900 text-sm">${esc(u.inst.name)}${u.inst.short && u.inst.short !== 'TVET' ? ' (' + esc(u.inst.short) + ')' : ''}${nearTag}</span>
       <span class="block text-[11px]">${nums}</span></button>`;
   }
-  function uniSection(subs, E, f) {
-    const u = uniSummary(subs, E, f);
+  function uniSection(subs, E, f, homeProv) {
+    const u = uniSummary(subs, E, f, homeProv);
     if (!u.list.length) return '';
-    const head = u.list.slice(0, 8), rest = u.list.slice(8);
+    let head, rest, zeroRest = [];
+    if (u.complete) {
+      const active = u.list.filter(x => x.yes > 0 || x.close > 0);
+      zeroRest = u.list.filter(x => x.yes === 0 && x.close === 0);
+      head = active.length ? active.slice(0, 8) : u.list.slice(0, 8);
+      rest = active.length ? active.slice(8) : u.list.slice(8);
+      if (!active.length) zeroRest = [];
+    } else {
+      head = u.list.slice(0, 8);
+      rest = u.list.slice(8);
+    }
     return `<section class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2 text-xs" id="study-unis">
       <h2 class="text-sm font-extrabold text-slate-900">Step 2 · Pick a university</h2>
-      <p class="text-slate-600">${u.complete ? 'Ranked by how many courses your marks likely meet. Tap one to see its departments and the courses you qualify for.' : 'Enter all 7 marks (or read your report card) to see how many courses you qualify for at each one.'}</p>
-      <div class="space-y-1.5">${head.map(x => uniRow(x, u.complete)).join('')}</div>
-      ${rest.length ? `<details class="rounded-xl"><summary class="font-bold text-slate-800 text-xs">Show ${rest.length} more institutions</summary><div class="space-y-1.5 mt-1.5">${rest.map(x => uniRow(x, u.complete)).join('')}</div></details>` : ''}
+      <p class="text-slate-600">${u.complete ? 'Ranked by how many courses your marks likely meet (ties favour your home province). Tap one to see its departments and matching courses.' : 'Enter all 7 marks (or read your report card) to see how many courses you qualify for at each one.'}</p>
+      <div class="space-y-1.5">${head.map(x => uniRow(x, u.complete, homeProv)).join('')}</div>
+      ${rest.length ? `<details class="rounded-xl"><summary class="font-bold text-slate-800 text-xs">Show ${rest.length} more matching institutions</summary><div class="space-y-1.5 mt-1.5">${rest.map(x => uniRow(x, u.complete, homeProv)).join('')}</div></details>` : ''}
+      ${zeroRest.length ? `<details class="rounded-xl"><summary class="font-bold text-slate-600 text-xs">Other institutions (${zeroRest.length} — 0 likely or close matches)</summary><div class="space-y-1.5 mt-1.5">${zeroRest.map(x => uniRow(x, u.complete, homeProv)).join('')}</div></details>` : ''}
     </section>`;
   }
 
@@ -466,15 +483,15 @@
         </section>`;
       })()}
 
-      ${(!f.inst || f.inst === 'all') && !f.q && !f.field ? uniSection(subs, E, f) : ''}
+      ${(!f.inst || f.inst === 'all') && !f.q && !f.field ? uniSection(subs, E, f, (root.MZSelectors && typeof root.MZSelectors.getHome === 'function') ? root.MZSelectors.getHome(state).province : (state.province || '')) : ''}
 
       ${q.rows.length === 0 ? '<div class="p-5 rounded-2xl bg-white border border-slate-200 text-sm text-slate-700">No courses match these filters. Tap <strong>Clear filters</strong> or choose "Show everything".</div>' : ''}
 
       ${grouped ? Object.values(groups).map(g => `
         <section class="space-y-2">
           <div class="px-1"><h2 class="text-sm font-extrabold text-slate-900">${esc(g.inst.name)}</h2><div class="text-[11px] text-slate-500">${esc(g.inst.province)} · ${esc(LO_TEXT[g.inst.loPolicy] ? LO_TEXT[g.inst.loPolicy].long : '')}</div></div>
-          ${Object.keys(g.fac).map(fn => `<details open class="rounded-2xl border border-slate-200 bg-slate-50/60 p-2"><summary class="cursor-pointer text-xs font-extrabold text-slate-800 px-2 py-1">${esc(fn)} (${g.fac[fn].length})</summary><div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-2">${g.fac[fn].map(r => card(r, { cmp: state.studyCmp })).join('')}</div></details>`).join('')}
-        </section>`).join('') : (view === 'course' ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 items-start">${shownGroups.map(g => groupCard(g, { cmp: state.studyCmp, openAll: shownGroups.length <= 3 })).join('')}</div>` : `<div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">${shown.map(r => card(r, { cmp: state.studyCmp })).join('')}</div>`)}
+          ${Object.keys(g.fac).map(fn => `<details open class="rounded-2xl border border-slate-200 bg-slate-50/60 p-2"><summary class="cursor-pointer text-xs font-extrabold text-slate-800 px-2 py-1">${esc(fn)} (${g.fac[fn].length})</summary><div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-2">${g.fac[fn].map(r => card(r, { cmp: state.studyCmp, saved: state.studyPlanPicks })).join('')}</div></details>`).join('')}
+        </section>`).join('') : (view === 'course' ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 items-start">${shownGroups.map(g => groupCard(g, { cmp: state.studyCmp, saved: state.studyPlanPicks, openAll: shownGroups.length <= 3 })).join('')}</div>` : `<div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">${shown.map(r => card(r, { cmp: state.studyCmp, saved: state.studyPlanPicks })).join('')}</div>`)}
 
       ${total > shownN ? `<div class="text-center"><button type="button" id="study-more" class="px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-extrabold">Show ${Math.min(PAGE, total - shownN)} more ${view === 'course' ? 'courses' : 'rows'} (${total - shownN} left)</button></div>` : ''}
 
@@ -513,7 +530,8 @@
     document.querySelectorAll('details[data-course-key]').forEach(d => d.addEventListener('toggle', () => { const k = d.getAttribute('data-course-key'); if (d.open) OPEN.add(k); else OPEN.delete(k); }));
     document.querySelectorAll('[data-study-uni]').forEach(b => b.addEventListener('click', () => {
       const ok = myNumbers(typeof getSubs === 'function' ? getSubs() : state.subjects, root).nsc.complete;
-      state.studyF = { inst: b.dataset.studyUni, show: ok ? 'yes' : 'all', groupBy: 'inst' }; save(); rerender(); window.scrollTo(0, 0);
+      const mode = b.dataset.studyMode || (ok ? 'yes' : 'all');
+      state.studyF = { inst: b.dataset.studyUni, show: mode, groupBy: 'inst' }; save(); rerender(); window.scrollTo(0, 0);
     }));
     on('study-all-unis', 'click', () => { state.studyF = { show: 'all' }; save(); rerender(); window.scrollTo(0, 0); });
     document.querySelectorAll('[data-study-route]').forEach(b => b.addEventListener('click', () => {
@@ -537,9 +555,15 @@
     }));
     document.querySelectorAll('[data-study-plan]').forEach(b => b.addEventListener('click', () => {
       const p = load().flat.find(x => x.id === b.dataset.studyPlan); if (!p) return;
-      state.studyPlanPicks = state.studyPlanPicks || [];
-      if (!state.studyPlanPicks.includes(p.id)) state.studyPlanPicks.push(p.id);
-      save(); toast('Saved: ' + p.name + ' (' + (p._inst.short || p._inst.name) + '). See it on the Plan tab.');
+      state.studyPlanPicks = Array.isArray(state.studyPlanPicks) ? state.studyPlanPicks.slice() : [];
+      const exists = state.studyPlanPicks.includes(p.id);
+      if (exists) {
+        state.studyPlanPicks = state.studyPlanPicks.filter(x => x !== p.id);
+        save(); rerender(); toast('Removed from Plan: ' + p.name);
+      } else {
+        state.studyPlanPicks.push(p.id);
+        save(); rerender(); toast('Saved to Plan: ' + p.name + ' (' + (p._inst.short || p._inst.name) + ').');
+      }
     }));
   }
 

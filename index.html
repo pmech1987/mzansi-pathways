@@ -11,11 +11,15 @@
   <meta property="og:title" content="Mzansi Pathways — See where you can realistically go" />
   <meta property="og:description" content="Free, private South African guide: enter your Matric marks and compare university, TVET, QCTO, funding and work options." />
   <meta property="og:url" content="https://pmech1987.github.io/mzansi-pathways/" />
-  <meta property="og:image" content="https://pmech1987.github.io/mzansi-pathways/icon-512.png" />
-  <meta name="twitter:card" content="summary" />
+  <meta property="og:image" content="https://pmech1987.github.io/mzansi-pathways/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Mzansi Pathways — South African Study, APS &amp; Work Guide" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://pmech1987.github.io/mzansi-pathways/og-image.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Pathways" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <title>Mzansi Pathways — See where you can realistically go</title>
@@ -25,6 +29,7 @@
   <link rel="stylesheet" href="./css/mzansi_ui.css" />
   
   <link rel="stylesheet" href="./css/civic_mobile_a11y.css" />
+  <link rel="stylesheet" href="./css/mzansi_polish.css" />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
 </head>
 <body class="min-h-screen flex flex-col">
@@ -43,7 +48,7 @@
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0 mz-brand" data-home role="button" tabindex="0" aria-label="Home">
-        <img src="./icon-192.png" alt="Mzansi Pathways emblem" width="38" height="38" class="w-9 h-9 rounded-xl shadow-sm" />
+        <img src="./favicon.svg" alt="Mzansi Pathways emblem" width="38" height="38" class="w-9 h-9 rounded-xl shadow-sm" />
         <div class="min-w-0">
           <div class="font-extrabold text-slate-900 text-sm sm:text-base truncate leading-tight tracking-tight">Mzansi Pathways</div>
           <div class="text-[11px] text-slate-500 font-medium truncate">Your results. Your options. Your next step.</div>
@@ -363,5 +368,9 @@
   <script src="./js/pwa_health.js" defer></script>
   <script src="./js/calendar.js" defer></script>
   <script src="./js/checklist.js" defer></script>
+  <script src="./js/modules/freshness.js" defer></script>
+  <script src="./js/modules/whatif.js" defer></script>
+  <script src="./js/modules/subject_guard.js" defer></script>
+  <script src="./js/modules/bursary_match.js" defer></script>
 </body>
 </html>

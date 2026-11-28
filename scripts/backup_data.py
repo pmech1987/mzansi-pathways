@@ -3,6 +3,7 @@
 
     python scripts/backup_data.py                    # make backups/data-<time>.tar.gz plus a .sha256, keep the newest 14
     python scripts/backup_data.py --list             # show backups and whether each still matches its checksum
+    python scripts/backup_data.py --check            # exit 1 if there is no backup or the newest one fails its checksum
     python scripts/backup_data.py --restore FILE     # put a backup back (checks the checksum first, backs up the current data first)
 
 The workflows make one before every automated change and keep it as a downloadable artifact for 30 days.
@@ -12,7 +13,7 @@ import hashlib, io, os, shutil, sys, tarfile, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mz_common as C
 
-KEEP = 14
+KEEP = int(os.environ.get('MZ_BACKUP_KEEP') or 14)
 
 
 def backups_dir():
@@ -114,6 +115,13 @@ def main(argv=None):
         for p in listing():
             C.log('%s  %s  %d KB' % ('OK     ' if verify(p) else 'CORRUPT', os.path.basename(p), os.path.getsize(p) // 1024))
         return 0
+    if '--check' in argv:
+        have = listing()
+        if not have:
+            C.log('FAIL no backups found'); return 1
+        ok = verify(have[-1])
+        C.log('%s newest backup %s' % ('OK  ' if ok else 'FAIL', os.path.basename(have[-1])))
+        return 0 if ok else 1
     if '--restore-latest' in argv:
         src, safety = restore_latest()
         C.log('restored latest verified backup %s. Previous data saved as %s' % (os.path.basename(src), safety))

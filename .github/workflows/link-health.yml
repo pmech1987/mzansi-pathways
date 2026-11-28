@@ -48,14 +48,14 @@ jobs:
           { echo '### Link health'; echo '```'; cat links.log 2>/dev/null; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: Commit
         run: |
-          scripts/push_data.sh "data: link health $(date -u +%F)" data
+          bash scripts/push_data.sh "data: link health $(date -u +%F)" data
       - name: Tell a person if this failed
         if: failure()
         env:
           GH_TOKEN: ${{ github.token }}
-        run: scripts/ci_status.sh fail "Link health"
+        run: bash scripts/ci_status.sh fail "Link health"
       - name: Close the failure issue if we recovered
         if: success()
         env:
           GH_TOKEN: ${{ github.token }}
-        run: scripts/ci_status.sh ok "Link health"
+        run: bash scripts/ci_status.sh ok "Link health"

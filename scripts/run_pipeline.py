@@ -80,7 +80,7 @@ def process_document(ctx, pages1, pages2, max_rounds=10, llm_call=None):
     ctx['llm_on'] = lc is not None
     ctx['llm_postponed'] = set(X.LAST['postponed']) if lc is not None else set()
     if lc is not None:
-        C.log('  AI reader (%s): %d page(s) read, %d from cache, %d postponed to a later run' % (X.LAST['provider'] or 'injected', X.LAST['calls'], X.LAST['cached'], len(X.LAST['postponed'])))
+        C.log('  AI reader (%s): %d page(s) read, %d from cache, %d postponed to a later run%s' % ((X.LAST['provider'] or 'injected') + (':' + X.LAST['model'] if X.LAST.get('model') else ''), X.LAST['calls'], X.LAST['cached'], len(X.LAST['postponed']), (' [last error: %s]' % X.LAST['last_error']) if X.LAST.get('last_error') else ''))
     ctx['pages1'], ctx['pages2'] = pages1, pages2
     ctx['doc_head'] = ' '.join(pages1[:15]) + ' ' + ' '.join(pages1[-3:])
 

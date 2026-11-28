@@ -148,7 +148,7 @@
       reloaded = true;
       location.reload();
     });
-    navigator.serviceWorker.getRegistration().then(function (reg) {
+    if (typeof navigator.serviceWorker.getRegistration === 'function') navigator.serviceWorker.getRegistration().then(function (reg) {
       if (!reg) return;
       if (reg.waiting && navigator.serviceWorker.controller) {
         showUpdateToast(reg.waiting);

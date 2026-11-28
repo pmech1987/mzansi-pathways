@@ -45,7 +45,8 @@ def read_text(p):
 def save(p, obj):
     """Atomic write (temp file then rename) so a crash can never leave a half-written data file."""
     text = json.dumps(obj, indent=1, ensure_ascii=False) + '\n'
-    d = os.path.dirname(p)
+    d = os.path.dirname(os.path.abspath(p))
+    os.makedirs(d, exist_ok=True)   # a fresh checkout has no empty folders (git drops them)
     fd, tmp = tempfile.mkstemp(dir=d, suffix='.tmp')
     try:
         with os.fdopen(fd, 'w', encoding='utf-8', newline='\n') as f:

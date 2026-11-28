@@ -55,8 +55,10 @@ jobs:
           done
           exit $failed
 
-      - name: Rebuild the catalogue file
-        run: python3 scripts/build_catalogue.py
+      - name: Rebuild the catalogue file and data manifest
+        run: |
+          python3 scripts/build_catalogue.py
+          python3 scripts/build_data_manifest.py
 
       - name: Fetch open jobs from official employer boards
         if: github.event_name != 'push'
@@ -85,7 +87,7 @@ jobs:
 
       - name: Commit changes
         run: |
-          scripts/push_data.sh "data: automated refresh $(date -u +%F)" data js inbox
+          bash scripts/push_data.sh "data: automated refresh $(date -u +%F)" data js inbox
 
       - name: Fail if a sheet had rejected rows
         if: steps.import.outcome == 'failure'
@@ -96,9 +98,9 @@ jobs:
         if: failure()
         env:
           GH_TOKEN: ${{ github.token }}
-        run: scripts/ci_status.sh fail "Data refresh"
+        run: bash scripts/ci_status.sh fail "Data refresh"
       - name: Close the failure issue if we recovered
         if: success()
         env:
           GH_TOKEN: ${{ github.token }}
-        run: scripts/ci_status.sh ok "Data refresh"
+        run: bash scripts/ci_status.sh ok "Data refresh"

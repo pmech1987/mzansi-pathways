@@ -46,18 +46,27 @@ jobs:
       - name: Install PDF tools
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
-          pip install 'pypdf>=5,<7' 'reportlab>=4,<5'
+          pip install -r requirements.txt
       - uses: actions/cache@v4
         with:
           path: .cache/prospectus
           key: prospectus-${{ github.run_id }}
           restore-keys: prospectus-
+      - name: AI key preflight (explains a bad key in seconds; never prints the secret)
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          MZ_LLM_PROVIDER: ${{ vars.MZ_LLM_PROVIDER }}
+          MZ_LLM_MODEL: ${{ vars.MZ_LLM_MODEL }}
+        run: python3 scripts/check_ai_key.py
       - name: Move the intake year on if one is due
         run: python3 scripts/roll_year.py
       - name: Run the pipeline
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          MZ_LLM_PROVIDER: ${{ vars.MZ_LLM_PROVIDER }}
+          MZ_LLM_MODEL: ${{ vars.MZ_LLM_MODEL }}
           ONLY: ${{ github.event.inputs.only }}
           YEAR: ${{ github.event.inputs.year }}
           MZ_MAX_ROUNDS: '20'
@@ -69,6 +78,9 @@ jobs:
           python3 scripts/run_pipeline.py "${args[@]}" | tee pipeline.log
       - name: Rebuild derived files, SRI manifest and run all checks (nothing is committed if these fail)
         run: |
+          python3 scripts/build_catalogue.py
+          python3 scripts/build_data_manifest.py
+          python3 scripts/build_extraction_stats.py
           python3 scripts/refresh_data.py
           python3 scripts/autonomous_ops.py
           python3 scripts/validate_data.py
@@ -80,14 +92,14 @@ jobs:
           { echo '### Prospectus pipeline'; echo '```'; cat pipeline.log 2>/dev/null; echo '```'; echo; echo 'Full row-by-row report: reports/pipeline_report.md'; } >> "$GITHUB_STEP_SUMMARY"
       - name: Commit
         run: |
-          scripts/push_data.sh "data: prospectus pipeline $(date -u +%F)" data reports
+          bash scripts/push_data.sh "data: prospectus pipeline $(date -u +%F)" data reports js/catalogue_data.js
       - name: Tell a person if this failed
         if: failure()
         env:
           GH_TOKEN: ${{ github.token }}
-        run: scripts/ci_status.sh fail "Prospectus pipeline"
+        run: bash scripts/ci_status.sh fail "Prospectus pipeline"
       - name: Close the failure issue if we recovered
         if: success()
         env:
           GH_TOKEN: ${{ github.token }}
-        run: scripts/ci_status.sh ok "Prospectus pipeline"
+        run: bash scripts/ci_status.sh ok "Prospectus pipeline"

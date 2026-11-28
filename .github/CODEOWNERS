@@ -1,0 +1,11 @@
+# Anything that can publish, secure or break the site needs the owner's review.
+# (Owner taken from the site address pmech1987.github.io. Change it if the repository owner is someone else.)
+/.github/                       @pmech1987
+/scripts/push_data.sh           @pmech1987
+/scripts/health_audit.py        @pmech1987
+/scripts/backup_data.py         @pmech1987
+/data/automation_pause.json     @pmech1987
+/data/reviewers.json            @pmech1987
+/_headers                       @pmech1987
+/sw.js                          @pmech1987
+/guard.js                       @pmech1987

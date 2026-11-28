@@ -35,11 +35,18 @@ Every institution formats its prospectus differently. The first real run will re
 ## Running on a free AI tier
 Free tiers allow only a few requests per minute and per day, and the numbers change (see your limits in AI Studio). The pipeline is built for that:
 - Every AI answer is cached by page text, so an unchanged page is never asked twice.
-- Calls are paced (`MZ_LLM_RPM`, default 4 on Gemini) and capped per day (`MZ_LLM_MAX_CALLS`, default 15 on Gemini). Set them to your real limits.
+- Calls are paced (`MZ_LLM_RPM`, default 10 on Gemini) and capped per day (`MZ_LLM_MAX_CALLS`, default 40 on Gemini). Set them to your real limits.
 - On a rate-limit or quota error it waits and retries, then stops asking and postpones the rest. The report says "postponed", and the next night continues where it left off.
-- `MZ_LLM_MODEL` sets the model. The default is the `gemini-flash-latest` alias; if Google retires or renames it, copy the exact model name from AI Studio.
+- `MZ_LLM_MODEL` sets the model. Defaults: `gemini-2.5-flash` (falls back once to `gemini-2.0-flash` on HTTP 404) and `claude-sonnet-5-5` (falls back once to `claude-sonnet-4-20250514` on HTTP 404).
 - `MZ_LLM_PROVIDER=gemini|anthropic` forces one when both keys exist (otherwise Anthropic is used first).
 Expect the first full backlog to take several nights. Nothing wrong is published while it catches up.
+
+## Ready for your live API key: 4-step checklist
+1. Create the key (Gemini: aistudio.google.com, free, no card; Anthropic: console.anthropic.com).
+2. GitHub > Settings > Secrets and variables > Actions > New repository secret: `GEMINI_API_KEY` or `ANTHROPIC_API_KEY`. Paste only the key: no quotes, no spaces, no line break.
+3. Optional repository *variables* (not secrets): `MZ_LLM_PROVIDER`, `MZ_LLM_MODEL`.
+4. Actions > Prospectus pipeline > Run workflow with `only` = `up`. The first step, **AI key preflight**, says in plain English whether the key works. Then read `reports/pipeline_report.md`; the log line `AI reader (provider:model)` shows pages read, cached, postponed and the last error.
+Test it on your own computer first: `GEMINI_API_KEY=... python3 scripts/check_ai_key.py` (the key is never printed).
 
 ## Where can a Higher Certificate lead? (evidence ledger)
 The pipeline copies short quotes about credits, progression and bridging from each Higher Certificate's text in the prospectus into `data/progression.json` with the page number. It never infers a rule.

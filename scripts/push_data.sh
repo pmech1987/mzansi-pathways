@@ -7,6 +7,9 @@
 #   3. Health audit?    scripts/health_audit.py  (SRI integrity, SW assets, icon headers, CSP sinks, CI YAML).
 #   4. Only the paths you named are staged. Too many files, or any huge file -> refuse.
 #   5. Secret scan of the staged change (API keys, tokens, private keys, JWTs) -> refuse, unstage, never print the secret.
+#   6. (v140) Allowlist: bots may publish ONLY data/, reports/, inbox/ and js/catalogue_data.js. Any other staged path is refused,
+#      and so is any tracked CODE file a step modified but did not name (a sign something tampered with the site). No symlinks,
+#      no executable bits, no submodules. Humans change code through normal commits and pull requests, never through this script.
 # Then commit and push. If the remote moved on, rebase on top and retry (5 times, waiting longer each time).
 # A rebase that conflicts is aborted and the run fails, so a person looks at it. It never forces a push and never rewrites history.
 set -euo pipefail
@@ -33,12 +36,34 @@ if [[ -e "$root/index.html" && -e "$root/sw.js" ]]; then
   python3 "$here/health_audit.py" || { echo "health audit failed: nothing was pushed" >&2; exit 1; }
 fi
 
+# v140 allowlist: the ONLY places a bot may publish to.
+allowed_re='^(data/|reports/|inbox/|js/catalogue_data\.js$)'
+tampered="$(git diff --name-only | grep -Ev "$allowed_re" || true)"
+if [ -n "$tampered" ]; then
+  echo "refusing: a step modified files bots may never publish: $(echo "$tampered" | head -5 | tr '\n' ' ')" >&2
+  echo "Nothing was committed. Check the run log for what changed them." >&2
+  exit 1
+fi
+
 git config user.name  "mzansi-data-bot"
 git config user.email "mzansi-data-bot@users.noreply.github.com"
 git add -A -- "$@"
 if git diff --cached --quiet; then
   echo "nothing to commit"
   exit 0
+fi
+
+outside="$(git diff --cached --name-only | grep -Ev "$allowed_re" || true)"
+if [ -n "$outside" ]; then
+  git reset -q
+  echo "refusing: bots may only publish data/, reports/, inbox/ and js/catalogue_data.js. Not allowed: $(echo "$outside" | head -5 | tr '\n' ' ')" >&2
+  exit 1
+fi
+odd="$(git diff --cached --raw --no-renames | awk '$2=="120000" || $2=="100755" || $2=="160000" {print $NF}' || true)"
+if [ -n "$odd" ]; then
+  git reset -q
+  echo "refusing: symlinks, executable files and submodules are never published by bots: $(echo "$odd" | head -5 | tr '\n' ' ')" >&2
+  exit 1
 fi
 
 max_files="${MZ_MAX_FILES:-300}"
@@ -56,13 +81,16 @@ while IFS= read -r changed; do
   fi
 done < <(git diff --cached --name-only)
 
-secret_re='(sk-ant-[A-Za-z0-9_-]{20,}|sk_live_[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_-]{30,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|xox[baprs]-[A-Za-z0-9-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|AKIA[0-9A-Z]{16}|eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,})'
+secret_re='(sk-ant-[A-Za-z0-9_-]{20,}|sk_live_[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_-]{30,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|xox[baprs]-[A-Za-z0-9-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|AKIA[0-9A-Z]{16}|(^|[^A-Za-z0-9])sk-proj-[A-Za-z0-9_-]{20,}|ya29\.[0-9A-Za-z_-]{20,}|glpat-[A-Za-z0-9_-]{20,}|npm_[A-Za-z0-9]{36}|eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,})'
 if git diff --cached -U0 | grep '^+' | grep -Eq "$secret_re"; then
   git reset -q
   echo "refusing: the change looks like it contains a secret (API key, token, JWT or private key). Nothing was committed." >&2
   exit 1
 fi
 
+if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+  { echo '### Published by the gate'; echo; echo '```'; git diff --cached --stat | tail -40; echo '```'; } >> "$GITHUB_STEP_SUMMARY" || true
+fi
 git commit -q -m "$msg"
 trap - ERR
 

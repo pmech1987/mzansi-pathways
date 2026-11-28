@@ -35,7 +35,7 @@ jobs:
         run: |
           sudo apt-get update -y
           sudo apt-get install -y poppler-utils tesseract-ocr tesseract-ocr-afr
-          pip install pypdf
+          pip install -r requirements.txt
       - name: Validate and stage submissions
         run: |
           shopt -s nullglob
@@ -47,6 +47,7 @@ jobs:
           python3 scripts/learn_from_feedback.py
           python3 scripts/merge_progression.py
           python3 scripts/build_catalogue.py
+          python3 scripts/build_data_manifest.py
           python3 scripts/autonomous_ops.py
       - name: Full verification & safety checks (nothing is committed if these fail)
         run: |
@@ -54,14 +55,15 @@ jobs:
           node tests/run.mjs
           python3 scripts/run_all_checks.py
       - name: Publish via hardened push_data.sh gate
-        run: scripts/push_data.sh "data: community submissions and learning $(date -u +%F)" data reports js/catalogue_data.js inbox
+        run: |
+          bash scripts/push_data.sh "data: community submissions and learning $(date -u +%F)" data reports js/catalogue_data.js inbox
       - name: Tell a person if this failed
         if: failure()
         env:
           GH_TOKEN: ${{ github.token }}
-        run: scripts/ci_status.sh fail "Community submissions and learning"
+        run: bash scripts/ci_status.sh fail "Community submissions and learning"
       - name: Close the failure issue if we recovered
         if: success()
         env:
           GH_TOKEN: ${{ github.token }}
-        run: scripts/ci_status.sh ok "Community submissions and learning"
+        run: bash scripts/ci_status.sh ok "Community submissions and learning"

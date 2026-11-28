@@ -11,7 +11,7 @@ class TestV120UxPolishAndConvergence(unittest.TestCase):
         app = read('js/app.js')
         self.assertIn('data-sub-mark="${i}" type="number" min="0" max="100" step="any" inputmode="decimal"', app)
         self.assertIn("value=\"${s.mark ?? ''}\"", app)
-        self.assertIn("aria-label=\"${esc(s.name || 'Subject')} mark percentage\"", app)
+        self.assertIn("aria-label=\"${escapeHtml(s.name || 'Subject')} mark percentage\"", app)
         self.assertIn('step="any" inputmode="decimal" data-scan-mark="${idx}"', app)
         self.assertIn('inputmode="numeric"', app)
 
@@ -21,7 +21,7 @@ class TestV120UxPolishAndConvergence(unittest.TestCase):
 
     def test_whatsapp_og_image_is_absolute_https(self):
         html = read('index.html')
-        self.assertIn('property="og:image" content="https://pmech1987.github.io/mzansi-pathways/icon-512.png"', html)
+        self.assertIn('property="og:image" content="https://pmech1987.github.io/mzansi-pathways/og-image.png"', html)
         self.assertIn('property="og:url" content="https://pmech1987.github.io/mzansi-pathways/"', html)
 
 if __name__ == '__main__':

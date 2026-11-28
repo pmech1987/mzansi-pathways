@@ -54,7 +54,15 @@
     return obj;
   }
 
+  function isSharedPcMode() {
+    try { return typeof sessionStorage !== 'undefined' && sessionStorage.getItem('mz_shared_pc_mode') === '1'; } catch (e) { return false; }
+  }
+
   function saveState(st) {
+    if (isSharedPcMode()) {
+      try { window.dispatchEvent(new CustomEvent('mz-docs-synced', { detail: { source: 'v104' } })); } catch (e) {}
+      return;
+    }
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); } catch (e) {}
     try {
       var appRaw = localStorage.getItem(APP_STATE_KEY);

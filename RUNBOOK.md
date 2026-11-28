@@ -35,3 +35,12 @@ Restore checks the checksum first, refuses odd archives, and saves the data it r
 - **One-command emergency data rollback:** `python3 scripts/backup_data.py --restore-latest` (automatically picks the newest checksum-verified backup in `backups/`).
 - **System-wide security, SRI, SW & CI audit:** `python3 scripts/health_audit.py`
 - **One-command production release check:** `python3 scripts/verify_release.py` (rebuilds `data/sri_manifest.json`, runs all suites via `run_all_checks.py`, and verifies zero stray temp files).
+
+## 6. CI, gates and backups (v140)
+- **CI on every push and pull request** (`.github/workflows/ci.yml`): runs `run_all_checks.py` and the browser tests. Read-only, no credentials. A human change is gated exactly like a bot change. Red? Run `python3 scripts/run_all_checks.py` on your computer to see the same failure.
+- **What a bot may publish:** only `data/`, `reports/`, `inbox/` and `js/catalogue_data.js`. Anything else is refused, and so is a tracked code file that a step changed without naming it, any symlink, executable or submodule. The step summary lists what was published.
+- **Workflow rules enforced by `health_audit.py`:** valid YAML, least-privilege `permissions:`, a `timeout-minutes`, no `pull_request_target`, only `actions/*` and `github/*` actions, no hand-written `git push`, no user text inside shell lines, scripts called as `bash scripts/x.sh` (a zip upload has no executable bit).
+- **Backups:** every bot run makes a 30-day backup artifact. Every Sunday `backup-drill.yml` makes a 90-day snapshot and runs `scripts/backup_drill.py`, which restores into a throwaway copy and compares every file byte for byte. If it turns red, an issue opens: take a manual backup and investigate before the next bot run. `python3 scripts/backup_data.py --check` tells you whether the newest backup is intact.
+- **Before you start work:** `python3 scripts/doctor.py` (what is installed, bot state, backup age, release match). **Start a release:** `python3 scripts/new_version.py NNN`.
+- **Dependabot** now also watches the Python tools in `requirements.txt` (monthly). Merge only when CI is green.
+- **Private security reports:** see `SECURITY.md`. Issue forms for wrong data and app bugs are in `.github/ISSUE_TEMPLATE/`.

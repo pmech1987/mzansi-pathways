@@ -51,13 +51,21 @@
     var pA = progs.find(function (x) { return x.id === state.plans.A; });
     var pB = progs.find(function (x) { return x.id === state.plans.B; });
     var pC = progs.find(function (x) { return x.id === state.plans.C; });
+    var savedLines = [];
+    if (root.MZCAT && typeof root.MZCAT.load === 'function' && Array.isArray(state.studyPlanPicks) && state.studyPlanPicks.length) {
+      var flat = root.MZCAT.load().flat || [];
+      savedLines = state.studyPlanPicks.map(function (id) { return flat.find(function (x) { return x.id === id; }); }).filter(Boolean).map(function (pp) {
+        return '• Saved Course: ' + pp.name + ' at ' + (pp._inst ? (pp._inst.short || pp._inst.name) : '') + (pp.minAps > 0 ? ' (APS ' + pp.minAps + '+)' : '') + '.';
+      });
+    }
     return [
       'Hi family — here is my realistic post-school plan based on my ' + nsc.passLevel + ' (APS ' + (nsc.aps != null ? nsc.aps : 'n/a') + ', excl. LO):',
       pA ? '• Plan A (Reach): ' + pA.name + ' at ' + pA.institution + ' (' + pA.estAnnualCost + ').' : '',
       pB ? '• Plan B (Safe In-Province): ' + pB.name + ' at ' + pB.institution + ' (' + pB.estAnnualCost + ').' : '',
-      pC ? '• Plan C (Near-Home / TVET Backup): ' + pC.name + ' at ' + pC.institution + ' (' + pC.estAnnualCost + ').' : '',
+      pC ? '• Plan C (Near-Home / TVET Backup): ' + pC.name + ' at ' + pC.institution + ' (' + pC.estAnnualCost + ').' : ''
+    ].concat(savedLines).concat([
       'I am applying to all three so we are never stuck waiting on one university, and we can check NSFAS / SETA funding together.'
-    ].filter(Boolean).join('\n');
+    ]).filter(Boolean).join('\n');
   }
 
   function buildFamilyDossier(ctx) {
@@ -73,10 +81,22 @@
       var st = (state.planStatus && state.planStatus[k]) || 'Not Started';
       return p ? ('Plan ' + k + ' [' + st + ']: ' + p.name + ' @ ' + p.institution + ' (' + p.route + ') | ' + p.estAnnualCost) : ('Plan ' + k + ': Not selected');
     }).join('\n');
+    var savedTxt = '';
+    if (root.MZCAT && typeof root.MZCAT.load === 'function' && Array.isArray(state.studyPlanPicks) && state.studyPlanPicks.length) {
+      var flatD = root.MZCAT.load().flat || [];
+      var picksD = state.studyPlanPicks.map(function (id) { return flatD.find(function (x) { return x.id === id; }); }).filter(Boolean);
+      if (picksD.length) {
+        savedTxt = '\n\nSAVED STUDY PATHS COURSES (' + picksD.length + ')\n' + picksD.map(function (pp) {
+          var instName = pp._inst ? (pp._inst.name + (pp._inst.short ? ' (' + pp._inst.short + ')' : '')) : '';
+          var urlPart = pp._inst && pp._inst.url ? (' | ' + pp._inst.url) : '';
+          return '- ' + pp.name + ' @ ' + instName + (pp.minAps > 0 ? ' (APS ' + pp.minAps + '+)' : '') + urlPart;
+        }).join('\n');
+      }
+    }
     var docsTxt = Object.entries(state.docChecklist || {}).map(function (pair) { return (pair[1] ? '[x] ' : '[ ] ') + pair[0]; }).join('\n');
     return ('MZANSI PATHWAYS — FAMILY STUDY & CAREER DOSSIER\nProvince: ' + state.province + ' | Stage: ' + state.gradeStage +
       '\nNSC Summary: ' + nsc.passLevel + ' (APS ' + (nsc.aps != null ? nsc.aps : 'n/a') + ', excl. LO)\n\nPLAN A / B / C\n' +
-      plansTxt + '\n\nAFFORDABILITY ESTIMATE\nOption A Net/yr: R' + netA.toLocaleString() +
+      plansTxt + savedTxt + '\n\nAFFORDABILITY ESTIMATE\nOption A Net/yr: R' + netA.toLocaleString() +
       '\nOption C Net/yr: R' + netC.toLocaleString() + '\n\nDOCUMENT READINESS\n' + docsTxt +
       '\n\nOfficial CAS WhatsApp (Gov Service): 081 308 4196').replace(/\b\d{13}\b/g, '[SA-ID-REDACTED]');
   }

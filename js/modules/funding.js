@@ -142,8 +142,10 @@
         }
       }
       var catSummary = '<div><strong>Your match here:</strong> ' + (n ? (nscComplete ? (m.yes + ' likely qualify, ' + m.close + ' close (out of ' + n + ' courses in ' + deptCount + ' departments)') : (n + ' courses in ' + deptCount + ' departments — enter all 7 marks to see your matches')) : 'None loaded yet') + '</div>';
+      var studyMode = nscComplete ? (m.yes > 0 ? 'yes' : (m.close > 0 ? 'close' : 'all')) : 'all';
+      var seeLabel = nscComplete && m.yes > 0 ? ('See my ' + m.yes + ' matching courses →') : (nscComplete && m.close > 0 ? ('See ' + m.close + ' close courses →') : ('See ' + n + ' courses →'));
       var seeBtn = hasCat(i.id)
-        ? '<button type="button" data-study-inst="' + esc(i.id) + '" class="px-3 py-2 rounded-xl bg-teal-700 text-white font-bold min-h-[44px]">' + (nscComplete && m.yes > 0 ? ('See my ' + m.yes + ' matching courses →') : ('See ' + n + ' courses →')) + '</button>'
+        ? '<button type="button" data-study-inst="' + esc(i.id) + '" data-study-mode="' + studyMode + '" class="px-3 py-2 rounded-xl bg-teal-700 text-white font-bold min-h-[44px]">' + seeLabel + '</button>'
         : '';
 
       return '<details class="rounded-xl bg-slate-50 border border-slate-200 p-2"><summary class="font-extrabold min-h-[44px] flex items-center gap-1 cursor-pointer"><span>' + esc(i.name) + ' <span class="ml-1 text-[10px] font-bold text-slate-500">' + esc(i.short) + ' · ' + esc(i.province) + '</span></span>' + matchBadge + '</summary>' +
@@ -162,7 +164,12 @@
         return m && (nscComplete ? (m.yes > 0 || m.close > 0) : m.total > 0);
       });
     }
-    ins.sort(function (a, b) { var ma = matchByInst[a.id] || { yes: 0, close: 0, total: 0 }, mb = matchByInst[b.id] || { yes: 0, close: 0, total: 0 }; return (mb.yes - ma.yes) || (mb.close - ma.close) || ((hasCat(b.id) ? 1 : 0) - (hasCat(a.id) ? 1 : 0)); });
+    var homeProv = String((root.MZSelectors && typeof root.MZSelectors.getHome === 'function' ? root.MZSelectors.getHome(state).province : (state && state.province)) || '').trim().toLowerCase();
+    var nearHome = function (x) { return homeProv && String(x.province || '').toLowerCase() === homeProv ? 1 : 0; };
+    ins.sort(function (a, b) {
+      var ma = matchByInst[a.id] || { yes: 0, close: 0, total: 0 }, mb = matchByInst[b.id] || { yes: 0, close: 0, total: 0 };
+      return (mb.yes - ma.yes) || (mb.close - ma.close) || (nearHome(mb.inst || b) - nearHome(ma.inst || a)) || ((hasCat(b.id) ? 1 : 0) - (hasCat(a.id) ? 1 : 0)) || String(a.name || '').localeCompare(String(b.name || ''));
+    });
     var groups = Array.from(new Set(ins.map(function (i) { return i.type; })));
     var types = Array.from(new Set(all.map(function (i) { return i.type; })));
     var selCls = 'px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold';
@@ -173,9 +180,31 @@
       '<button type="button" id="inst-match-only" aria-pressed="' + (matchOnly ? 'true' : 'false') + '" class="' + matchBtnCls + '">' + (matchOnly ? 'Showing where I match ✓' : 'Only where I match') + '</button></div>' +
       '<div class="text-[11px] text-slate-500">Showing ' + ins.length + ' of ' + all.length + (matchOnly ? ' (filtered to institutions where you qualify or are close)' : '') + '</div>';
 
-    var body = groups.map(function (g) {
-      return '<div class="text-[11px] font-extrabold text-slate-500 uppercase pt-1">' + esc(g) + '</div>' + ins.filter(function (i) { return i.type === g; }).map(card).join('');
-    }).join('') || '<div class="text-xs text-slate-500">No institution matches. Clear the search or filters.</div>';
+    var hasActiveFilter = !!(q || fp || ft || matchOnly);
+    var renderGrouped = function (list) {
+      var grps = Array.from(new Set(list.map(function (i) { return i.type; })));
+      return grps.map(function (g) {
+        return '<div class="text-[11px] font-extrabold text-slate-500 uppercase pt-1">' + esc(g) + '</div>' + list.filter(function (i) { return i.type === g; }).map(card).join('');
+      }).join('');
+    };
+    var body = '';
+    if (!ins.length) {
+      body = '<div class="text-xs text-slate-500">No institution matches. Clear the search or filters.</div>';
+    } else if (hasActiveFilter) {
+      body = renderGrouped(ins);
+    } else {
+      var primaryIns = ins.filter(function (i) {
+        var m = matchByInst[i.id];
+        return nscComplete ? (m && (m.yes > 0 || m.close > 0)) : hasCat(i.id);
+      });
+      var otherIns = ins.filter(function (i) { return primaryIns.indexOf(i) === -1; });
+      if (primaryIns.length && otherIns.length) {
+        body = renderGrouped(primaryIns) +
+          '<details id="inst-other-drawer" class="mt-2 rounded-xl bg-slate-50 border border-slate-200 p-2"><summary class="font-bold text-xs text-slate-700 cursor-pointer min-h-[44px] flex items-center justify-between gap-2"><span>Other institutions (' + otherIns.length + ' — 0 matches or no prospectus loaded yet)</span><span class="text-[11px] text-slate-500 whitespace-nowrap">Show</span></summary><div class="space-y-2 pt-2">' + renderGrouped(otherIns) + '</div></details>';
+      } else {
+        body = renderGrouped(ins);
+      }
+    }
 
     return '<details id="inst-panel" ' + (state.instOpen ? 'open' : '') + ' class="mt-4 bg-white rounded-3xl p-4 border border-slate-200 shadow-sm"><summary class="font-extrabold text-sm cursor-pointer min-h-[44px] flex items-center"><span>Institutions</span>&nbsp;(' + all.length + ')</summary><div class="space-y-2 mt-2">' + covHtml + filters + body + '<div class="text-[11px] text-slate-500">Private colleges and SETAs are added once checked against official lists.</div></div></details>';
   }

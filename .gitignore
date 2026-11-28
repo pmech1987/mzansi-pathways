@@ -8,3 +8,9 @@ backups/
 *.pem
 *.tmp
 *.part
+.DS_Store
+Thumbs.db
+node_modules/
+*.log
+.vscode/
+.idea/

@@ -64,12 +64,24 @@
       s.subjects = (defaultSubjects || []).map(function (x) { return Object.assign({}, x); });
     }
     s.subjects = s.subjects.map(function (x) {
-      return {
+      var rawM = x ? x.mark : null;
+      var parsedM = null;
+      if (rawM !== null && rawM !== undefined && String(rawM).trim() !== '') {
+        if (typeof root.parseMark === 'function') {
+          parsedM = root.parseMark(rawM);
+        } else {
+          var n = Number(String(rawM).replace(',', '.').replace('%', '').trim());
+          parsedM = Number.isFinite(n) ? Math.max(0, Math.min(100, n)) : null;
+        }
+      }
+      var obj = {
         name: String((x && x.name) || 'Subject').slice(0, 80),
-        mark: Math.max(0, Math.min(100, Number(x && x.mark) || 0)),
+        mark: parsedM,
         isHomeLanguage: !!(x && x.isHomeLanguage),
         isLifeOrientation: !!(x && x.isLifeOrientation)
       };
+      if (x && x.isFAL) obj.isFAL = true;
+      return obj;
     });
     if (!Array.isArray(s.evidenceVault)) s.evidenceVault = [];
     if (!s.studyF || typeof s.studyF !== 'object' || Array.isArray(s.studyF)) s.studyF = {};

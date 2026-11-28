@@ -41,7 +41,16 @@ STEPS = [('data files are valid and safe', ['scripts/validate_data.py']),
          ('v127 Turn 3 final convergence (B1/B3 deterministic data_manifest, B2 config/contract, B7 single mount, B12 tokens)', ['scripts/test_v127_final_b1_b2_b3_b7_b12.py']),
          ('v128 E5 local diagnostics & zero-PII copyable support report', ['scripts/test_v128_local_diagnostics.py']),
          ('v131 clean learner headings (no v103/v104 tags) & Plan-tab single home for Toolkit', ['scripts/test_v131_clean_headings_and_single_home.py']),
-         ('v132 disambiguated Plan progress label & estimator official-source attribution', ['scripts/test_v132_plan_label_and_estimator_source.py'])]
+         ('v132 disambiguated Plan progress label & estimator official-source attribution', ['scripts/test_v132_plan_label_and_estimator_source.py']),
+         ('v135 CI pipeline convergence (catalogue_data.js + data_manifest.json rebuild & commit)', ['scripts/test_v135_pipeline_convergence.py']),
+         ('v136 SA prospectus discovery (Guide for Applicants/Yearbook/Handbook, priority crawl, BOM-safe PDF)', ['scripts/test_v136_prospectus_discovery.py']),
+         ('v139 AI reader resilience (Gemini 2.5 Flash + 404 fallback, fast-fail auth, Tech Maths/CAT/EGD)', ['scripts/test_v139_ai_reader_and_subjects.py']),
+         ('v140 AI key preflight, Anthropic fallback, brand assets & polish layer', ['scripts/test_v140_ai_key_preflight.py']),
+         ('v140b publish-gate allowlist, workflow hygiene, restore drill, release helpers, CI files', ['scripts/test_v140b_gates_ci_backups.py']),
+         ('v141 1200x630 WhatsApp/OpenGraph share card, self-hosted Inter fonts & freshness dashboard', ['scripts/test_v141_share_card.py']),
+         ('v142 AI extraction agreement stats (Roadmap #6) & offline Subject Boost Simulator', ['scripts/test_v142_extraction_stats_and_whatif.py']),
+         ('v143 real-browser 360px visual CI (Roadmap #4) & offline Subject-Choice Impact Guard', ['scripts/test_v143_subject_guard_and_visual_ci.py']),
+         ('v144 offline Funding & Bursary Route Matcher (bursary_match.js)', ['scripts/test_v144_bursary_matcher.py'])]
 
 
 def main():
@@ -64,6 +73,11 @@ def main():
         r4 = subprocess.run(['node', '--test', 'tests/test_eligibility_characterization_50plus.mjs'], cwd=ROOT, capture_output=True, text=True)
         print('%-4s %s' % ('PASS' if r4.returncode == 0 else 'FAIL', 'E2 eligibility characterization suite (55 mark sets)'))
         bad += bool(r4.returncode)
+        r5 = subprocess.run(['node', '--test', 'tests/test_render_all_tabs.mjs'], cwd=ROOT, capture_output=True, text=True)
+        print('%-4s %s' % ('PASS' if r5.returncode == 0 else 'FAIL', 'v133 full 5-tab runtime DOM render guard (zero ReferenceError/fallback)'))
+        if r5.returncode:
+            print((r5.stdout + r5.stderr)[-1500:])
+        bad += bool(r5.returncode)
     else:
         print('SKIP site tests (node is not installed)')
     print('\nALL CHECKS PASSED' if not bad else '\n%d STEP(S) FAILED' % bad)

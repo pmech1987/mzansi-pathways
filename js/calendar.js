@@ -51,6 +51,9 @@
       lines.push('UID:' + icsEscape(ev.id || d) + '@mzansi-pathways.local');
       lines.push('DTSTAMP:' + stamp);
       lines.push('DTSTART;VALUE=DATE:' + d);
+      var dtEnd = new Date(Date.UTC(Number(d.slice(0, 4)), Number(d.slice(4, 6)) - 1, Number(d.slice(6, 8)) + 1));
+      var dEnd = dtEnd.getUTCFullYear() + String(dtEnd.getUTCMonth() + 1).padStart(2, '0') + String(dtEnd.getUTCDate()).padStart(2, '0');
+      lines.push('DTEND;VALUE=DATE:' + dEnd);
       lines.push('SUMMARY:' + icsEscape(ev.title || 'Mzansi Pathways Deadline'));
       lines.push('DESCRIPTION:' + icsEscape(ev.notes || 'Confirm official closing date directly with the institution.'));
       lines.push('BEGIN:VALARM');

@@ -363,12 +363,35 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
         '',
         `CV Last Reviewed: ${state.cvUpdatedAt || new Date().toISOString().slice(0, 10)}`
       ].filter(x => x !== undefined).join('\n');
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(lines).then(() => showToast('Copied clean ATS plain-text CV to clipboard!'));
-      } else {
-        showToast('Clipboard unavailable — use Export Plain-Text ATS CV (.txt).');
-      }
+      copyTextSafe(lines, 'Copied clean ATS plain-text CV to clipboard!', 'Clipboard unavailable — use Export Plain-Text ATS CV (.txt).');
     }
+    function copyTextSafe(text, okMsg, failMsg) {
+      const val = String(text || '');
+      const fallback = () => {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = val;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = typeof document.execCommand === 'function' && document.execCommand('copy');
+          ta.remove();
+          if (ok) { if (okMsg) showToast(okMsg); return true; }
+        } catch (_) {}
+        if (failMsg) showToast(failMsg);
+        return false;
+      };
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        return navigator.clipboard.writeText(val).then(
+          () => { if (okMsg) showToast(okMsg); return true; },
+          () => fallback()
+        );
+      }
+      return Promise.resolve(fallback());
+    }
+    window.mzCopyTextSafe = copyTextSafe;
     function copyScamChecklist() {
       const text = [
         'MZANSI PATHWAYS — SA JOB & COMPANY VERIFICATION CHECKLIST',
@@ -378,11 +401,7 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
         '4. Check POPIA Information Officer listing: https://inforegulator.bizportal.gov.za/Search/Default.aspx',
         '5. Confirm government posts on Friday DPSA Circulars: https://www.gov.za/about-government/government-jobs'
       ].join('\n');
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => showToast('Copied 5-point SA scam verification checklist!'));
-      } else {
-        showToast('Clipboard unavailable — use the official register links on screen.');
-      }
+      copyTextSafe(text, 'Copied 5-point SA scam verification checklist!', 'Clipboard unavailable — use the official register links on screen.');
     }
     function exportOpenJobsCsv() {
       const savedSet = new Set(state.savedOpenJobs || []);
@@ -1081,7 +1100,7 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
                       <button type="button" data-toggle-lo="${i}" title="Toggle Life Orientation" class="px-1.5 py-1 rounded text-[10px] font-black border ${s.isLifeOrientation ? 'bg-indigo-700 text-white border-indigo-700' : 'bg-white text-slate-500 border-slate-200'}">LO</button>
                     </div>
                     <div class="col-span-3 flex items-center gap-1">
-                      <input data-sub-mark="${i}" type="number" min="0" max="100" step="any" inputmode="decimal" value="${s.mark ?? ''}" aria-label="${esc(s.name || 'Subject')} mark percentage" class="w-full px-2 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-extrabold text-center" />
+                      <input data-sub-mark="${i}" type="number" min="0" max="100" step="any" inputmode="decimal" value="${s.mark ?? ''}" aria-label="${escapeHtml(s.name || 'Subject')} mark percentage" class="w-full px-2 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-extrabold text-center" />
                       <span class="text-xs font-bold text-slate-500">%</span>
                     </div>
                     <div class="col-span-2 flex items-center justify-center gap-1"><span class="text-xs font-extrabold ${s.isHomeLanguage && Number(s.mark) < 40 ? 'text-rose-800 bg-rose-100' : 'text-blue-800 bg-blue-50'} px-2 py-1.5 rounded-lg">${s.isHomeLanguage && Number(s.mark) < 40 ? 'HL &lt; 40%' : 'Lvl ' + markToLevel(s.mark)}</span>${state.subjects.length >6 ? `<button type="button" data-del-sub="${i}" aria-label="Remove subject" class="text-rose-600 font-bold text-xs px-1">✕</button>` : ''}</div>
@@ -2245,8 +2264,7 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
       const ccBtn = document.getElementById('copy-cover-btn');
       if (ccBtn) ccBtn.addEventListener('click', () =>{
         const msg = buildHonestMotivationLetter();
-        const ta = document.createElement('textarea'); ta.value = msg; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
-        document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); showToast('Honest cover letter copied!'); } catch (err) {} ta.remove();
+        copyTextSafe(msg, 'Honest cover letter copied!', 'Could not auto-copy — please select and copy the text.');
       });
       document.querySelectorAll('[data-cmp-route]').forEach(b =>b.addEventListener('click', () =>{
         const id = b.dataset.cmpRoute;
@@ -2272,9 +2290,11 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
           const p = SAMPLE_PROGRAMMES.find(x =>x.id === state.plans[k]);
           return p ? `Plan ${k}: ${p.name} @ ${p.institution} (${p.route}) — ${p.estAnnualCost}` : `Plan ${k}: Not set`;
         }).join('\n');
-        const msg = `Mzansi Pathways Family Plan (${state.province}) | ${nsc.passLevel} (APS ${nsc.aps ?? 'n/a'})\n` + txt;
-        const ta = document.createElement('textarea'); ta.value = msg; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
-        document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); showToast('Family Plan A/B/C copied for WhatsApp!'); } catch (err) {} ta.remove();
+        const savedPicks = (window.MZCAT && Array.isArray(state.studyPlanPicks) && state.studyPlanPicks.length)
+          ? state.studyPlanPicks.map(id => MZCAT.load().flat.find(x => x.id === id)).filter(Boolean).map(pp => `Saved: ${pp.name} @ ${pp._inst.short || pp._inst.name}${pp.minAps > 0 ? ' (APS ' + pp.minAps + '+)' : ''}`).join('\n')
+          : '';
+        const msg = `Mzansi Pathways Family Plan (${state.province}) | ${nsc.passLevel} (APS ${nsc.aps ?? 'n/a'})\n` + txt + (savedPicks ? `\n${savedPicks}` : '');
+        copyTextSafe(msg, 'Family Plan A/B/C copied for WhatsApp!', 'Could not auto-copy — use Download Dossier (.txt).');
       });
       document.querySelectorAll('[data-mood]').forEach(b =>b.addEventListener('click', () =>{ state.moodState = b.dataset.mood; saveState(); render(); }));
       const szBtn = document.getElementById('scan-zoom-btn');
@@ -2284,8 +2304,7 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
       const ftBtn = document.getElementById('copy-family-talk-btn');
       if (ftBtn) ftBtn.addEventListener('click', () =>{
         const msg = buildFamilyTalkScript();
-        const ta = document.createElement('textarea'); ta.value = msg; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
-        document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); showToast('Family Talk Script copied!'); } catch (err) {} ta.remove();
+        copyTextSafe(msg, 'Family Talk Script copied!', 'Could not auto-copy — use Read Plan Aloud or Download Dossier (.txt).');
       });
       const qas = document.getElementById('quick-add-subject-select');
       if (qas) qas.addEventListener('change', e => {
@@ -2871,8 +2890,8 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
       document.querySelectorAll('[data-copy-job-url]').forEach(b => b.addEventListener('click', () => {
         const u = b.dataset.copyJobUrl || '';
         const t = b.dataset.copyJobTitle || 'Open Job';
-        if (u && navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(`${t} — Official Apply Link: ${u}`).then(() => showToast(`Copied official link for "${t}"!`));
+        if (u) {
+          copyTextSafe(`${t} — Official Apply Link: ${u}`, `Copied official link for "${t}"!`, 'Use Official Link ↗ to open this job directly.');
         } else {
           showToast('Use Official Link ↗ to open this job directly.');
         }
@@ -3023,8 +3042,7 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
           '- ESSA Gov Jobs: https://essa.labour.gov.za/EssaOnline/WebBeans/',
           '- DHET / QCTO / SAQA / NSFAS: https://www.dhet.gov.za/ | https://www.qcto.org.za/ | https://www.saqa.org.za/ | https://www.nsfas.org.za/'
         ].join('\n');
-        const ta = document.createElement('textarea'); ta.value = msg; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
-        document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); showToast('Copied official SA verification links for WhatsApp!'); } catch (err) {} ta.remove();
+        copyTextSafe(msg, 'Copied official SA verification links for WhatsApp!', 'Could not auto-copy — use the official links on screen.');
       });
       const cipcBtn = document.getElementById('cipc-check-btn');
       if (cipcBtn) cipcBtn.addEventListener('click', () => {
@@ -3085,7 +3103,7 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
       const us = e.target.closest && e.target.closest('[data-unsave-study]');
       if (us) { state.studyPlanPicks = (state.studyPlanPicks || []).filter(x => x !== us.dataset.unsaveStudy); saveState(); render(); return; }
       const si = e.target.closest && e.target.closest('[data-study-inst]');
-      if (si) { let ok = false; try { ok = !!window.MZCAT.myNumbers(getActiveSubjects(), window).nsc.complete; } catch (_) {} state.studyF = { inst: si.dataset.studyInst, show: ok ? 'yes' : 'all', groupBy: 'inst' }; saveState(); render(); window.scrollTo(0, 0); return; }
+      if (si) { let ok = false; try { ok = !!window.MZCAT.myNumbers(getActiveSubjects(), window).nsc.complete; } catch (_) {} const mode = si.dataset.studyMode || (ok ? 'yes' : 'all'); state.studyF = { inst: si.dataset.studyInst, show: mode, groupBy: 'inst' }; saveState(); render(); window.scrollTo(0, 0); return; }
       const wqb = e.target.closest && e.target.closest('[data-work-qual]');
       if (wqb) { state.workQual = wqb.dataset.workQual; if (state.workQual === 'mine' && !state.qualLevel) showToast('Choose your highest qualification first.'); saveState(); render(); return; }
       const wkb = e.target.closest && e.target.closest('[data-work-kind]');
@@ -3111,9 +3129,7 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
       const fp = e.target.closest && e.target.closest('[data-flag-prog]');
       if (fp) {
         const rep = `[Mzansi Pathways Tier-5 Report] ${fp.dataset.flagProg} | Please verify latest prospectus/intake requirements`;
-        const ta = document.createElement('textarea'); ta.value = rep; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
-        document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (err) {} ta.remove();
-        showToast('Conflict report copied — held for admin verification (never overwrites official rules).');
+        copyTextSafe(rep, 'Conflict report copied — held for admin verification (never overwrites official rules).', 'Could not auto-copy conflict report.');
         return;
       }
       if (e.target.closest && e.target.closest('#close-why')) { document.getElementById('why-modal').classList.add('hidden'); return; }
