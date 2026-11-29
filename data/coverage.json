@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-11-29",
+ "generatedAt": "2026-11-28",
  "institutions": [
   {
    "id": "tvet_boland",
@@ -880,7 +880,9 @@
    "verifiedCourses": 0,
    "prospectusConfigured": true,
    "intakeYear": 2027,
-   "closes": "2026-09-30"
+   "closes": "2026-09-30",
+   "why": "Their website's security certificate is set up wrongly, so automatic downloads fail.",
+   "fix": "site"
   },
   {
    "id": "unizulu",
@@ -928,7 +930,9 @@
    "verifiedCourses": 0,
    "prospectusConfigured": false,
    "intakeYear": 2027,
-   "closes": "2026-09-30"
+   "closes": "2026-09-30",
+   "why": "No readable 2027 prospectus PDF on their website yet (it may be a web page or flipbook).",
+   "fix": "manual"
   },
   {
    "id": "wsu",
@@ -940,7 +944,9 @@
    "verifiedCourses": 0,
    "prospectusConfigured": false,
    "intakeYear": 2027,
-   "closes": null
+   "closes": null,
+   "why": "The prospectus link on their website no longer works.",
+   "fix": "site"
   },
   {
    "id": "cput",
@@ -1012,7 +1018,9 @@
    "verifiedCourses": 0,
    "prospectusConfigured": true,
    "intakeYear": 2027,
-   "closes": null
+   "closes": null,
+   "why": "Their website blocks automatic downloads.",
+   "fix": "manual"
   }
  ],
  "summary": {

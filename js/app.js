@@ -824,6 +824,12 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
       if (!home || !window.MZJourney) return;
       let box = document.getElementById('mzh-continue');
       const j = window.MZJourney.computeJourney(journeySnapshot());
+      // Live numbers on the Home tiles, only from the learner's own marks (never the example marks).
+      try {
+        const tile = (k, txt) => { const sp = home.querySelector('.mzh-card[data-k="' + k + '"] span'); if (sp && txt) { sp.textContent = txt; sp.classList.add('mzh-live'); } };
+        if (!showingExampleMarks() && window.MZCAT) { const sm = MZCAT.summaryByCourse(getActiveSubjects(), window); if (!sm.incomplete) tile('study', (sm.qualify + sm.open) + ' courses fit you · ' + sm.close + ' close'); }
+        const nJobs = activeWorkItems().length; if (nJobs > 4) tile('work', nJobs + ' jobs to search, plus 7 job sites');
+      } catch (e) { /* tiles keep their normal text */ }
       if (j.doneN === 0 && !(j.next && j.next.urgent)) { if (box) box.remove(); return; }
       if (!box) {
         box = document.createElement('div'); box.id = 'mzh-continue';
@@ -832,7 +838,7 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
       }
       const n = j.next;
       box.innerHTML = toTrustedHtml(n
-        ? `<div class="mzj-next${n.urgent ? ' mzj-urgent' : ''}"><div class="mzj-kicker">Welcome back · ${j.doneN} of ${j.total} steps done</div><div class="mzj-title">${escapeHtml(n.title)}</div><p class="mzj-why">${escapeHtml(n.why)}</p><button type="button" class="mzj-go" data-tab="${escapeHtml(n.tab)}"${n.sub ? ` data-journey-sub="${escapeHtml(n.sub)}"` : ''}${n.quick ? ` data-journey-quick="${escapeHtml(n.quick)}"` : ''}>${escapeHtml(n.btn)} →</button></div>`
+        ? `<div class="mzj-next${n.urgent ? ' mzj-urgent' : ''}"><div class="mzj-kicker">${j.doneN ? 'Welcome back · ' + j.doneN + ' of ' + j.total + ' steps done' : (n.urgent ? 'Don\u2019t miss this' : 'Start here')}</div><div class="mzj-title">${escapeHtml(n.title)}</div><p class="mzj-why">${escapeHtml(n.why)}</p><button type="button" class="mzj-go" data-tab="${escapeHtml(n.tab)}"${n.sub ? ` data-journey-sub="${escapeHtml(n.sub)}"` : ''}${n.quick ? ` data-journey-quick="${escapeHtml(n.quick)}"` : ''}>${escapeHtml(n.btn)} →</button></div>`
         : `<div class="mzj-next mzj-done-all"><div class="mzj-title">You're ready to apply 🎉</div><p class="mzj-why">Keep an eye on your closing dates in My plan.</p></div>`);
     }
     // calendar.js loads after app.js: refresh the home card once every script is in, so deadlines count too.
@@ -1173,20 +1179,17 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
                 </div>
               ` : ''}
               <div class="space-y-2">
-                ${state.subjects.map((s, i) =>`
-                  <div class="grid grid-cols-12 gap-2 items-center p-2 rounded-xl bg-slate-50 border border-slate-200">
-                    <div class="col-span-7 flex items-center gap-1">
-                      <input data-sub-name="${i}" type="text" value="${escapeHtml(s.name)}" aria-label="Subject name" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-bold" />
-                      <button type="button" data-toggle-hl="${i}" title="Toggle Home Language" class="px-1.5 py-1 rounded text-[10px] font-black border ${s.isHomeLanguage ? 'bg-blue-700 text-white border-blue-700' : 'bg-white text-slate-500 border-slate-200'}">HL</button>
-                      <button type="button" data-toggle-lo="${i}" title="Toggle Life Orientation" class="px-1.5 py-1 rounded text-[10px] font-black border ${s.isLifeOrientation ? 'bg-indigo-700 text-white border-indigo-700' : 'bg-white text-slate-500 border-slate-200'}">LO</button>
+                ${state.subjects.map((s, i) => { const hlLow = s.isHomeLanguage && s.mark !== null && s.mark !== '' && Number(s.mark) < 40; return `
+                  <div class="mz-subrow${hlLow ? ' is-warn' : ''}">
+                    <input data-sub-name="${i}" type="text" value="${escapeHtml(s.name)}" aria-label="Subject ${i + 1} name" class="mz-subname" />
+                    <div class="mz-subline">
+                      <label class="mz-markbox"><input data-sub-mark="${i}" type="number" min="0" max="100" step="any" inputmode="decimal" value="${s.mark ?? ''}" placeholder="–" aria-label="${escapeHtml(s.name || 'Subject')} mark percentage" /><span aria-hidden="true">%</span></label>
+                      <span class="mz-level${hlLow ? ' warn' : ''}">${hlLow ? 'Below 40%: needed to pass' : (s.mark === null || s.mark === '' ? 'No mark yet' : 'Level ' + markToLevel(s.mark))}</span>
+                      <button type="button" data-toggle-hl="${i}" aria-pressed="${s.isHomeLanguage ? 'true' : 'false'}" class="mz-tog${s.isHomeLanguage ? ' on' : ''}" title="Mark this as your Home Language">Home language</button>
+                      <button type="button" data-toggle-lo="${i}" aria-pressed="${s.isLifeOrientation ? 'true' : 'false'}" class="mz-tog${s.isLifeOrientation ? ' on' : ''}" title="Life Orientation is left out of most APS counts">LO</button>
+                      ${state.subjects.length > 6 ? `<button type="button" data-del-sub="${i}" class="mz-del" aria-label="Remove ${escapeHtml(s.name || 'subject')}">Remove</button>` : ''}
                     </div>
-                    <div class="col-span-3 flex items-center gap-1">
-                      <input data-sub-mark="${i}" type="number" min="0" max="100" step="any" inputmode="decimal" value="${s.mark ?? ''}" aria-label="${escapeHtml(s.name || 'Subject')} mark percentage" class="w-full px-2 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-extrabold text-center" />
-                      <span class="text-xs font-bold text-slate-500">%</span>
-                    </div>
-                    <div class="col-span-2 flex items-center justify-center gap-1"><span class="text-xs font-extrabold ${s.isHomeLanguage && Number(s.mark) < 40 ? 'text-rose-800 bg-rose-100' : 'text-blue-800 bg-blue-50'} px-2 py-1.5 rounded-lg">${s.isHomeLanguage && Number(s.mark) < 40 ? 'HL &lt; 40%' : 'Lvl ' + markToLevel(s.mark)}</span>${state.subjects.length >6 ? `<button type="button" data-del-sub="${i}" aria-label="Remove subject" class="text-rose-600 font-bold text-xs px-1">✕</button>` : ''}</div>
-                  </div>
-                `).join('')}
+                  </div>`; }).join('')}
               </div>
               ${(() => {
                 const sm = window.MZCAT ? MZCAT.summaryByCourse(getActiveSubjects(), window) : { qualify: 0, open: 0, close: 0, incomplete: 0 };
@@ -1822,16 +1825,40 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
       ];
     }
     function activeWorkItems() { return SAMPLE_WORK.filter(w => !getJobFreshness(w.closing).expired); }
+    // What a learner at each level can realistically apply for (general guidance; adverts set the real rules).
+    const QUAL_CAN = {
+      matric: ['Entry-level jobs: retail, call centre, admin clerk, data capturer, general worker, security (with PSIRA)', 'Learnerships (paid training, NQF 2 to 5)', 'Apprenticeships if you passed Maths and Physical Science', 'Public Service entry posts (often Level 2 to 5)', 'SAPS, SANDF and Correctional Services intakes (age and fitness rules apply)'],
+      cert: ['Artisan apprenticeships and trade-test routes', 'Technician or workshop assistant posts', 'Learnerships at NQF 4 to 5', 'Admin and office posts that ask for a certificate', 'Everything open to matric holders'],
+      diploma: ['Graduate internships (YES programme, Public Service internships)', 'Junior technician, officer and assistant posts (often Level 5 to 7)', 'Learnerships and workplace experience at NQF 6', 'Everything open to certificate and matric holders'],
+      degree: ['Graduate programmes and internships at companies', 'Junior professional posts in your field', 'Public Service entry posts for graduates (often Level 7 to 8)', 'Everything open to diploma, certificate and matric holders']
+    };
+    function qualAnswerHtml(lvl, wq, act) {
+      const M = window.MZWORK; if (!M || !lvl) return '';
+      const label = ((M.LEVELS || []).find(l => l.key === lvl) || {}).label || 'your level';
+      const pick = wq === 'general' ? act.filter(w => M.jobQual(w).rank === 0)
+        : wq === 'qualified' ? act.filter(w => (M.jobQual(w).rank || 0) >= 1)
+        : act.filter(w => M.jobQual(w).rank === 0 || M.fits(lvl, w));
+      const top = pick.slice(0, 4);
+      const can = (QUAL_CAN[lvl] || []).map(x => `<li>${escapeHtml(x)}</li>`).join('');
+      return `<div class="wq-answer" aria-live="polite">
+        <h3 class="wq-ah">With ${escapeHtml(label)} you can apply for:</h3>
+        <ul class="wq-can">${can}</ul>
+        <h3 class="wq-ah">${pick.length} ${pick.length === 1 ? 'job' : 'jobs'} in this app ${wq === 'general' ? 'need no qualification' : wq === 'qualified' ? 'ask for a qualification' : 'you can apply for now'}</h3>
+        ${top.length ? `<ul class="wq-jobs">${top.map(w => `<li><a href="${escapeHtml(w.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(w.title)}</a> <span>${escapeHtml(w.employer)} · ${escapeHtml(w.town || w.province || '')}</span></li>`).join('')}</ul>` : '<p class="wq-p">None loaded right now. Use the job sites below, or check again tomorrow (jobs update every night).</p>'}
+        ${pick.length ? `<button type="button" id="wq-see-all" class="wq-btn">See all ${pick.length} ${pick.length === 1 ? 'job' : 'jobs'} →</button>` : ''}
+      </div>`;
+    }
     function workQualCard() {
       const M = window.MZWORK; if (!M) return '';
       const lvl = state.qualLevel || '', fld = state.qualField || '', wq = state.workQual || 'all';
       const act = activeWorkItems();
       const nGen = act.filter(w => M.jobQual(w).rank === 0).length;
       const nQual = act.filter(w => (M.jobQual(w).rank || 0) >= 1).length;
-      const nMine = lvl ? act.filter(w => M.jobQual(w).rank >= 1 && M.fits(lvl, w)).length : 0;
+      // "Fits what I completed" = jobs needing no qualification + jobs at or below your level (you can apply for both).
+      const nMine = lvl ? act.filter(w => M.jobQual(w).rank === 0 || M.fits(lvl, w)).length : 0;
       const chips = [['all', 'All jobs (' + act.length + ')'], ['general', 'General jobs, no qualification (' + nGen + ')'], ['qualified', 'Needs a qualification (' + nQual + ')'], ['mine', 'Fits what I completed' + (lvl ? ' (' + nMine + ')' : '')]];
-      const help = !lvl ? 'Tell us what you have finished and we will sort jobs for you.' : (wq === 'mine' ? 'Showing jobs that ask for a qualification at or below yours' + (fld ? ', with ' + escapeHtml(fld) + ' jobs first.' : '.') : 'Jobs are labelled by what they usually ask for.');
-      return `<section id="work-qual-card" class="wq-card">
+      const help = !lvl ? 'Tell us what you have finished and we will sort jobs for you.' : (wq === 'mine' ? 'Showing jobs you can apply for: general jobs plus jobs asking for a qualification at or below yours' + (fld ? ', with ' + escapeHtml(fld) + ' jobs first.' : '.') : 'Jobs are labelled by what they usually ask for.');
+      return `<section id="work-qual-card" data-mz-nofold class="wq-card">
         <h2 class="wq-h">What have you completed?</h2>
         <p class="wq-p">Finished studying? Pick your highest qualification and your field. Jobs that need a diploma or degree are shown separately from general jobs.</p>
         <div class="wq-row">
@@ -1840,6 +1867,7 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
         </div>
         <div class="wq-chips" id="work-qual-chips">${chips.map(([k, l]) => `<button type="button" data-work-qual="${k}" class="wq-chip ${wq === k ? 'on' : ''}">${escapeHtml(l)}</button>`).join('')}</div>
         <p class="wq-note">${help} Labels are guesses from the job title unless the job states them. The advert always has the final word.</p>
+        ${qualAnswerHtml(lvl, wq, act)}
         <div class="wq-boards"><strong>Where graduates and diploma holders look:</strong>
           <a href="https://www.pnet.co.za/" target="_blank" rel="noopener noreferrer">PNet ↗</a>
           <a href="https://www.careerjunction.co.za/" target="_blank" rel="noopener noreferrer">CareerJunction ↗</a>
@@ -1892,7 +1920,7 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
               ['SA Youth (free data)', 'https://sayouth.mobi/'],
               ['Government jobs (DPSA)', 'https://www.gov.za/about-government/government-jobs']
             ];
-            return `<section data-mz-sub="Jobs" id="job-search-everywhere" class="rounded-2xl bg-white border-2 border-blue-700 p-4 shadow-sm space-y-2.5 text-xs">
+            return `<section data-mz-sub="Jobs" data-mz-nofold id="job-search-everywhere" class="rounded-2xl bg-white border-2 border-blue-700 p-4 shadow-sm space-y-2.5 text-xs">
               <h2 class="text-base font-extrabold text-slate-900">Find jobs${q ? ': ' + escapeHtml(q) : ''}</h2>
               <p class="text-slate-700">Search South Africa's biggest job sites in one tap. Each button opens that site's real, current results.</p>
               <form id="job-everywhere-form" class="flex flex-wrap gap-2" role="search">
@@ -1956,7 +1984,7 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
                 const wqf = state.workQual || 'all';
                 if (wqf === 'general') items = items.filter(w => MZWORK.jobQual(w).rank === 0);
                 else if (wqf === 'qualified') items = items.filter(w => (MZWORK.jobQual(w).rank || 0) >= 1);
-                else if (wqf === 'mine') items = items.filter(w => MZWORK.jobQual(w).rank >= 1 && MZWORK.fits(state.qualLevel, w) !== false);
+                else if (wqf === 'mine') items = items.filter(w => MZWORK.jobQual(w).rank === 0 || MZWORK.fits(state.qualLevel, w) !== false);
               }
               if (provFilter !== 'ALL') items = items.filter(w => `${w.province} ${w.town}`.toLowerCase().includes(provFilter.toLowerCase()) || String(w.province || '').toLowerCase() === 'south africa');
               if (q) items = items.filter(w => `${w.title} ${w.employer} ${w.town} ${w.province}`.toLowerCase().includes(q));
@@ -2449,6 +2477,8 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
       });
       const exScan = document.getElementById('example-scan-btn');
       if (exScan) exScan.addEventListener('click', () => { if (window.MZScreens) window.MZScreens.go('results', 'My marks'); state.scannerOpen = true; saveState(); render(); window.scrollTo(0, 0); });
+      const wqa = document.getElementById('wq-see-all');
+      if (wqa) wqa.addEventListener('click', () => { if (state.workQual === 'all' && state.qualLevel) state.workQual = 'mine'; if (window.MZScreens) window.MZScreens.go('work', 'Jobs'); saveState(); render(); setTimeout(() => { const t = [...document.querySelectorAll('#app-main div')].find(e => /^Showing \d+ of \d+/.test(e.textContent || '')); if (t) t.scrollIntoView({ block: 'start' }); }, 80); });
       const jef = document.getElementById('job-everywhere-form');
       if (jef) jef.addEventListener('submit', ev => { ev.preventDefault(); const v = (document.getElementById('job-everywhere-input') || {}).value || ''; state.jobSearchQuery = String(v).trim().slice(0, 80); saveState(); render(); const box = document.getElementById('job-search-everywhere'); if (box) box.scrollIntoView({ block: 'start' }); });
       const srBtn = document.getElementById('scan-results-btn');

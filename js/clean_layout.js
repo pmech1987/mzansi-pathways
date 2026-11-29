@@ -52,7 +52,7 @@
         var cards = main.querySelectorAll('div, section'), seen = [], openedOne = !!main.querySelector('.mz-fold[open]');
         for (var j = 0; j < cards.length; j++) {
           var c = cards[j];
-          if (!isCard(c) || c.getAttribute('data-mz-fold') || c.closest('details') || c.closest('[data-mz-fold]') || c.closest('[role="dialog"]')) continue;
+          if (!isCard(c) || c.getAttribute('data-mz-fold') || c.closest('[data-mz-nofold]') || c.querySelector('[data-mz-nofold], #auto-job-search-input') || c.closest('details') || c.closest('[data-mz-fold]') || c.closest('[role="dialog"]')) continue;
           if (seen.some(function (p) { return p.contains(c); })) continue;
           seen.push(c);
           if ((c.innerText || '').length < MIN_CHARS) continue;

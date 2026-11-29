@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "generatedAtSAST": "2026-11-29T08:24:10.367160+02:00",
-  "buildTag": "1ea33316f712",
+  "generatedAtSAST": "2026-11-29T11:36:55.080253+02:00",
+  "buildTag": "451ee312ad4f",
   "assetCount": 51,
   "assets": {
     "css/civic_mobile_a11y.css": {
@@ -17,8 +17,8 @@
       "bytes": 4671
     },
     "css/mzansi_polish.css": {
-      "sri": "sha384-RnJEIugb5+P4GMboGpsmu9Lnwkv6LhdbsgvPFKm6VIrX4yBkHB0Umni2kwCzgl6g",
-      "bytes": 21806
+      "sri": "sha384-rY6x8EDyCHTnm2JgVMPolIGE7IWgcQ7iDr/RoVkeO8rh22TUAj40TGu4+meeS8gd",
+      "bytes": 25483
     },
     "css/mzansi_ui.css": {
       "sri": "sha384-YaS7SWU4qauLSjEusxB03eFJ0mJOTe4bG0jeU7ZOC/IZSMV2i2YiMKbfts5N3viJ",
@@ -41,8 +41,8 @@
       "bytes": 3242
     },
     "js/app.js": {
-      "sri": "sha384-r5jAoCBAJ1QL97LbTiyhCMp8tXjUeIuMbU34i+dNdjTXdQO8YZ1YpCPZ+NklutJi",
-      "bytes": 307933
+      "sri": "sha384-PtrGpylyHNFdq102kizRMxMBBakMPOy2tkW1fAVBaEhfaTd2DQVZGTuj7mE3TJ1h",
+      "bytes": 311665
     },
     "js/backup.js": {
       "sri": "sha384-QKskPpmz8iBsVsCPwTkP6sY58TzJwHSRuSSTd07fFsOhVkhSwOymh4ffu42lwli8",
@@ -69,8 +69,8 @@
       "bytes": 7247
     },
     "js/clean_layout.js": {
-      "sri": "sha384-R0vBqbQSOVlvZBm68JRskFuH804HN3s6Y6p05gw3uj6y3YaFvhXM17NytSXsSj9P",
-      "bytes": 4399
+      "sri": "sha384-yWntUXpX5WYLom+LX60CZXg6f1SKijCQBcHx3bzZuzOoZBgDB9921oJqyaNVayNh",
+      "bytes": 4495
     },
     "js/comfort_and_jump.js": {
       "sri": "sha384-I4vSuALduKRuwJtTi3tkfcEIbXI3D2AjrVCNL5z22HXh7CtJfWtUc7M0lNtJQSHg",
@@ -205,7 +205,7 @@
       "bytes": 9309
     },
     "sw.js": {
-      "sri": "sha384-tnSshAspXkAkdV624x3AfixwfWbhBwiZd5dVtycCWiFPHH8hAZRJa1odhWcRxAs/",
+      "sri": "sha384-OC1/KnvCa7UQFSi+je68Ocmg2UXoDSQmDXDAeE4+KF3Gf8WOrBLwZTseeDFz1Oz1",
       "bytes": 6837
     }
   }
