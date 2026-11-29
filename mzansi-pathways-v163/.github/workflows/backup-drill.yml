@@ -1,0 +1,51 @@
+name: Backup restore drill
+
+# Every Sunday 04:30 South African time (02:30 UTC) and on demand. Makes a snapshot kept 90 days (outside git), then PROVES
+# a backup can be restored: it restores into a throwaway copy and compares every file byte for byte.
+# It only reads the repository. It cannot change code or data.
+on:
+  schedule:
+    - cron: '30 2 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: mz-backup-drill
+  cancel-in-progress: false
+
+jobs:
+  drill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Make the weekly snapshot and check its checksum
+        run: |
+          python3 scripts/backup_data.py
+          python3 scripts/backup_data.py --check
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data-snapshot-weekly-${{ github.run_id }}
+          path: backups/
+          retention-days: 90
+          if-no-files-found: error
+      - name: Restore drill (throwaway copy, byte-for-byte comparison)
+        run: python3 scripts/backup_drill.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Tell a person if this failed
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/ci_status.sh fail "Backup restore drill"
+      - name: Close the failure issue if we recovered
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/ci_status.sh ok "Backup restore drill"

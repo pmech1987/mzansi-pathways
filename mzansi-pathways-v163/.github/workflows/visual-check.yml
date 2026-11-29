@@ -1,0 +1,32 @@
+name: Visual mobile check (360px light & dark)
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  visual-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install Playwright Chromium for 360px mobile check
+        run: |
+          npm install --no-save playwright-core
+          npx playwright-core install chromium --with-deps
+      - name: Render all 5 tabs at 360x740 (light & dark) and assert zero errors or overflow
+        run: node scripts/visual_smoke.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mobile-360px-screenshots-${{ github.run_id }}
+          path: visual_out/
+          retention-days: 14
+          if-no-files-found: ignore
