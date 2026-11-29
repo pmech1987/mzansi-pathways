@@ -81,12 +81,15 @@ jobs:
           args=()
           [ -n "$ONLY" ] && args+=(--only "$ONLY")
           [ -n "$YEAR" ] && args+=(--year "$YEAR")
+          # Official PDFs a person downloaded by hand (bot-checked or flipbook sites), checked first: see inbox/prospectus/README.md
+          while IFS= read -r m; do [ -n "$m" ] && args+=(--pdf "$m"); done < <(python3 scripts/manual_prospectus.py --args)
           python3 scripts/run_pipeline.py "${args[@]}" | tee pipeline.log
       - name: Rebuild derived files, SRI manifest and run all checks (nothing is committed if these fail)
         run: |
           python3 scripts/build_catalogue.py
           python3 scripts/build_data_manifest.py
           python3 scripts/build_extraction_stats.py
+          python3 scripts/build_coverage.py pipeline.log
           python3 scripts/refresh_data.py
           python3 scripts/autonomous_ops.py
           python3 scripts/validate_data.py

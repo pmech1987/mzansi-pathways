@@ -5,21 +5,26 @@
  *   PDF  -> pdf.js text layer (fast, exact); scanned PDF -> render page -> OCR
  *   DOCX -> mammoth.js
  *
- * Libraries load LAZILY and LOCAL-FIRST from ./vendor/ (run scripts/fetch_vendor.sh once
- * to download them). If a local file is missing we fall back to a version-pinned CDN copy
- * so the feature still works online. Offline use needs the ./vendor/ files.
+ * Libraries load LAZILY and ONLY from ./vendor/ (run scripts/fetch_vendor.sh once to download
+ * them). The CSP is 'self' only, so a CDN copy would be blocked: if a file is missing the learner
+ * gets a clear message and can paste or type their marks instead.
  *
  * Nothing is uploaded: images stay in memory. We keep only text and clear the canvas.
  */
 (function (root) {
   'use strict';
 
-  const LOCAL = {
-    tess: './vendor/tesseract/',
-    pdf: './vendor/pdfjs/',
-    mammoth: './vendor/mammoth/mammoth.browser.min.js'
+  // Resolve against the PAGE, not this script: import('./vendor/...') inside js/ocr.js would ask for /js/vendor/...
+  const pageUrl = function (p) {
+    try { return new URL(p, (typeof document !== 'undefined' && document.baseURI) || (root.location && root.location.href)).href; }
+    catch (e) { return p; }
   };
-  // Exact pinned versions (never floating tags). Local copies should match these.
+  const LOCAL = {
+    tess: pageUrl('./vendor/tesseract/'),
+    pdf: pageUrl('./vendor/pdfjs/'),
+    mammoth: pageUrl('./vendor/mammoth/mammoth.browser.min.js')
+  };
+  // Exact pinned versions that scripts/fetch_vendor.sh downloads (reference only; never loaded from here).
   const CDN = {
     tess: 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js',
     pdfMod: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.min.mjs',
@@ -39,8 +44,10 @@
       const s = document.createElement('script');
       if (asModule) s.type = 'module';
       s.src = src; s.async = true;
-      s.onload = function () { resolve(); };
-      s.onerror = function () { s.remove(); reject(new Error('load failed: ' + src)); };
+      // Never wait forever: a host that answers a missing file slowly (or with a web page) must not freeze the scan.
+      const t = setTimeout(function () { s.remove(); reject(new Error('load failed (timed out): ' + src)); }, 15000);
+      s.onload = function () { clearTimeout(t); resolve(); };
+      s.onerror = function () { clearTimeout(t); s.remove(); reject(new Error('load failed: ' + src)); };
       document.head.appendChild(s);
     });
   }
@@ -199,6 +206,8 @@
     if (root.Tesseract) return;
     try { await loadScript(LOCAL.tess + 'tesseract.min.js'); workerLocal = true; }
     catch (e) { throw new Error('Offline OCR files (./vendor/tesseract/) are not installed on this deployment.'); }
+    // Some hosts answer a missing file with their home page (status 200): the "script" loads but defines nothing.
+    if (!root.Tesseract || typeof root.Tesseract.createWorker !== 'function') throw new Error('Offline OCR files (./vendor/tesseract/) are not installed on this deployment.');
   }
   async function buildWorker(local) {
     const logger = function (m) {
@@ -213,12 +222,9 @@
     if (workerPromise) return workerPromise;
     workerPromise = (async function () {
       await ensureTesseractScript();
-      try { return await buildWorker(workerLocal); }
-      catch (e) {
-        if (!workerLocal) throw e;
-        // local files incomplete (e.g. language data missing): retry with the pinned CDN worker
-        return await buildWorker(false);
-      }
+      // Always local: a retry without paths would make Tesseract fetch from its CDN, which the CSP blocks.
+      try { return await buildWorker(true); }
+      catch (e) { throw new Error('Offline OCR files (./vendor/tesseract/) are incomplete on this deployment.'); }
     })();
     workerPromise.catch(function () { workerPromise = null; });
     return workerPromise;
@@ -404,7 +410,7 @@
     const m = String((e && e.message) || e || '');
     if (/^TIMEOUT/.test(m)) return 'Reading the photo took too long. Try a smaller, clearer photo, or type the marks yourself.';
     if (/not installed|vendor\/|load failed|Failed to fetch|NetworkError|dynamically imported/i.test(m)) {
-      return 'On-device photo auto-read is not bundled on this deployment yet. Paste your Google Lens or SMS statement text on the right, or enter your marks manually — both work 100% offline.';
+      return 'Photo auto-read is not installed on this site yet. Paste your statement text (from Google Lens or an SMS) into the text box, or type your marks yourself. Both work offline.';
     }
     return m || 'Could not read that file. Try a clearer photo or type the marks.';
   }

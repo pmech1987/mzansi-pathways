@@ -35,6 +35,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
+      - name: Install the Python tools and the PDF/OCR tools the full check needs
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y poppler-utils tesseract-ocr
+          pip install -r requirements.txt
       - name: Check links
         run: python3 scripts/check_links.py | tee links.log
       - name: Run full verification & security audit (nothing is committed if these fail)

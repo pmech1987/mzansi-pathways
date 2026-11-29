@@ -10,18 +10,18 @@
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Mzansi Pathways — See where you can realistically go" />
   <meta property="og:description" content="Free, private South African guide: enter your Matric marks and compare university, TVET, QCTO, funding and work options." />
-  <meta property="og:url" content="https://pmech1987.github.io/mzansi-pathways/" />
-  <meta property="og:image" content="https://pmech1987.github.io/mzansi-pathways/og-image.png" />
+  <meta property="og:url" content="https://mzansi-pathways.pages.dev/" />
+  <meta property="og:image" content="https://mzansi-pathways.pages.dev/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="Mzansi Pathways — South African Study, APS &amp; Work Guide" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:image" content="https://pmech1987.github.io/mzansi-pathways/og-image.png" />
+  <meta name="twitter:image" content="https://mzansi-pathways.pages.dev/og-image.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Pathways" />
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=163" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=163" />
   <title>Mzansi Pathways — See where you can realistically go</title>
   <script src="./guard.js" defer></script>
   <link rel="stylesheet" href="./css/utilities.css" />
@@ -30,7 +30,7 @@
   
   <link rel="stylesheet" href="./css/civic_mobile_a11y.css" />
   <link rel="stylesheet" href="./css/mzansi_polish.css" />
-  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=163" />
 </head>
 <body class="min-h-screen flex flex-col">
   <a href="#app-main" class="mz-skip">Skip to main content</a>
@@ -48,7 +48,7 @@
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0 mz-brand" data-home role="button" tabindex="0" aria-label="Home">
-        <img src="./favicon.svg" alt="Mzansi Pathways emblem" width="38" height="38" class="w-9 h-9 rounded-xl shadow-sm" />
+        <img src="./favicon.svg?v=163" alt="Mzansi Pathways emblem" width="38" height="38" class="w-9 h-9 rounded-xl shadow-sm" />
         <div class="min-w-0">
           <div class="font-extrabold text-slate-900 text-sm sm:text-base truncate leading-tight tracking-tight">Mzansi Pathways</div>
           <div class="text-[11px] text-slate-500 font-medium truncate">Your results. Your options. Your next step.</div>
@@ -60,7 +60,7 @@
         <button type="button" data-tab="results" aria-current="page" class="tab-btn active whitespace-nowrap px-3 py-2 rounded-lg text-xs xl:text-sm text-slate-600 hover:bg-slate-100">Results</button>
         <button type="button" data-tab="careers" class="tab-btn whitespace-nowrap px-3 py-2 rounded-lg text-xs xl:text-sm text-slate-600 hover:bg-slate-100">Career Paths</button>
         <button type="button" data-tab="study" class="tab-btn whitespace-nowrap px-3 py-2 rounded-lg text-xs xl:text-sm text-slate-600 hover:bg-slate-100">Study Paths</button>
-        <button type="button" data-tab="plan" class="tab-btn whitespace-nowrap px-3 py-2 rounded-lg text-xs xl:text-sm text-slate-600 hover:bg-slate-100">Plan A/B/C</button>
+        <button type="button" data-tab="plan" class="tab-btn whitespace-nowrap px-3 py-2 rounded-lg text-xs xl:text-sm text-slate-600 hover:bg-slate-100">My plan</button>
         <button type="button" data-tab="vault" class="tab-btn whitespace-nowrap px-3 py-2 rounded-lg text-xs xl:text-sm text-slate-600 hover:bg-slate-100">Evidence &amp; CV</button>
         <button type="button" data-tab="work" class="tab-btn whitespace-nowrap px-3 py-2 rounded-lg text-xs xl:text-sm text-slate-600 hover:bg-slate-100">Work Paths</button>
       </nav>
@@ -231,8 +231,8 @@
           <button type="button" id="verify-local-state-btn" class="w-full px-3 py-1.5 rounded-lg bg-white text-slate-800 border border-slate-300 text-[11px] font-bold hover:bg-slate-100">Verify Local Profile &amp; Storage Now</button>
           <div class="grid grid-cols-1 gap-2">
             <label class="w-full text-center px-3 py-2 rounded-xl bg-white text-slate-800 border border-slate-300 text-xs font-bold cursor-pointer hover:bg-slate-100">
-              Import Custom Prospectus Rules (.json)
-              <input id="import-rules-file" type="file" accept=".json" aria-label="Import programme rules JSON file" class="hidden" />
+              For teachers: load a course-rules file
+              <input id="import-rules-file" type="file" accept=".json" aria-label="Import programme rules JSON file" class="mz-file" />
             </label>
             <div class="grid grid-cols-2 gap-2">
               <button type="button" id="settings-open-sync" class="px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800">Sync &amp; Backup</button>
@@ -253,11 +253,11 @@
         </div>
       </details>
       <details id="legal-compliance-card" class="p-3 rounded-2xl bg-slate-50 border border-slate-200 text-[11px] text-slate-700">
-        <summary class="cursor-pointer font-extrabold text-slate-900 select-none">Legal, POPIA &amp; Zero-Scraping Charter</summary>
+        <summary class="cursor-pointer font-extrabold text-slate-900 select-none">Your privacy and how we get our information</summary>
         <ul class="mt-2 space-y-1 list-disc pl-4">
-          <li><strong>Zero Scraping &amp; Copyright-Safe:</strong> Uses only official public APIs (Greenhouse, Lever, optional Adzuna SA) and direct employer metadata link-outs — never scrapes private boards or copies advert prose.</li>
-          <li><strong>POPIA On-Device Privacy:</strong> Photos of report cards, CVs, and job flyers stay 100% on your device; no SA ID numbers are stored.</li>
-          <li><strong>Independent Tool:</strong> Not a government department or university; verify final admission rules and company status on official portals (DHET, QCTO, SAQA, NSFAS, CIPC BizPortal).</li>
+          <li><strong>Jobs come from official sources:</strong> we only use employers' own public job feeds and link you to the real advert. We never copy adverts from other job sites.</li>
+          <li><strong>Your information stays on your phone:</strong> photos of results, CVs and job flyers are read on your device and never uploaded. We never keep your ID number.</li>
+          <li><strong>We are an independent guide:</strong> not the government or a university. Always confirm final rules on official websites (DHET, QCTO, SAQA, NSFAS, CIPC).</li>
         </ul>
       </details>
 
@@ -304,8 +304,8 @@
 
       <!-- Option 1: Encrypted Phone-to-Phone Transfer (Works 100% Today) -->
       <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-2.5 text-xs">
-        <div class="font-extrabold text-emerald-950">1. Encrypted Phone-to-Phone Backup (Works Offline Today · AES-256-GCM)</div>
-        <p class="text-emerald-900">Lock your Results, Plan A/B/C, and Evidence Vault with your own passphrase (PBKDF2 120,000 rounds + AES-GCM) to move to another phone without needing an account.</p>
+        <div class="font-extrabold text-emerald-950">1. Move to another phone with a password-locked backup</div>
+        <p class="text-emerald-900">Choose a password, download one locked file, and open it on your new phone. No account needed, and nobody can read it without your password (it uses strong AES-256 encryption).</p>
         <label for="enc-pass" class="block text-[11px] font-bold text-emerald-950">Backup passphrase (min 8 characters)</label>
         <input id="enc-pass" type="password" autocomplete="new-password" aria-describedby="enc-pass-strength" placeholder="Enter a strong passphrase (min 8 characters)" class="w-full px-3 py-2 rounded-xl bg-white border border-emerald-300 text-xs font-semibold" />
         <div id="enc-pass-strength" role="status" aria-live="polite" class="text-[11px] text-slate-600">Enter at least 8 characters to lock/unlock backups</div>
@@ -315,7 +315,7 @@
           <button type="button" id="btn-export-enc" class="flex-1 py-2 rounded-xl bg-emerald-700 text-white font-extrabold hover:bg-emerald-800">Download Encrypted Backup</button>
           <label class="flex-1 text-center py-2 rounded-xl bg-white text-emerald-900 border border-emerald-300 font-extrabold cursor-pointer hover:bg-emerald-100">
              Unlock on New Phone
-            <input id="in-import-enc" type="file" accept=".mzansi,.json" aria-label="Choose encrypted backup file" class="hidden" />
+            <input id="in-import-enc" type="file" accept=".mzansi,.json" aria-label="Choose encrypted backup file" class="mz-file" />
           </label>
           <button type="button" id="btn-undo-restore" class="hidden flex-1 py-2 rounded-xl bg-white text-rose-800 border border-rose-300 font-extrabold hover:bg-rose-50">Undo restore</button>
         </div>
@@ -357,6 +357,8 @@
   <script src="./js/modules/study.js" defer></script>
   <script src="./js/modules/work.js" defer></script>
   <script src="./js/modules/selectors.js" defer></script>
+  <script src="./js/modules/journey.js" defer></script>
+  <script src="./js/modules/feedback.js" defer></script>
   <script src="./js/app.js" defer></script>
   <script src="./js/screens.js" defer></script>
   <script src="./js/home.js" defer></script>
@@ -372,5 +374,7 @@
   <script src="./js/modules/whatif.js" defer></script>
   <script src="./js/modules/subject_guard.js" defer></script>
   <script src="./js/modules/bursary_match.js" defer></script>
+  <script src="./js/modules/settings_layout.js" defer></script>
+  <script src="./js/modules/coverage.js" defer></script>
 </body>
 </html>

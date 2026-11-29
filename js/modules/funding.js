@@ -12,39 +12,60 @@
       .replace(/'/g, '&#39;');
   }
 
-  function getDeadlineBadge(deadlineStr) {
-    var s = String(deadlineStr || '').toLowerCase();
-    if (s.includes('rolling') || s.includes('open') || s.includes('jan') || s.includes('nov')) {
-      return { label: ' Open / Rolling', cls: 'bg-emerald-50 text-emerald-800 border-emerald-200' };
+  // Deadlines are stored as ISO dates (YYYY-MM-DD). Badge from the real date; words only for free-text values.
+  function getDeadlineBadge(deadlineStr, now) {
+    var raw = String(deadlineStr || '').trim();
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);
+    if (m) {
+      var ref = now instanceof Date ? now : new Date();
+      var today = Date.UTC(ref.getFullYear(), ref.getMonth(), ref.getDate());
+      var days = Math.round((Date.UTC(+m[1], +m[2] - 1, +m[3]) - today) / 86400000);
+      if (days < 0) return { label: 'Closed (check next intake)', cls: 'bg-rose-50 text-rose-800 border-rose-200', days: days };
+      if (days === 0) return { label: 'Closes today', cls: 'bg-rose-50 text-rose-800 border-rose-300', days: days };
+      if (days <= 30) return { label: 'Closes in ' + days + (days === 1 ? ' day' : ' days'), cls: 'bg-amber-50 text-amber-900 border-amber-200', days: days };
+      return { label: 'Open', cls: 'bg-emerald-50 text-emerald-800 border-emerald-200', days: days };
     }
-    if (s.includes('sep') || s.includes('oct')) {
-      return { label: ' Closing Window', cls: 'bg-amber-50 text-amber-900 border-amber-200' };
+    var s = raw.toLowerCase();
+    if (s.includes('rolling') || s.includes('open')) {
+      return { label: 'Open / Rolling', cls: 'bg-emerald-50 text-emerald-800 border-emerald-200' };
     }
-    return { label: ' Verify Intake', cls: 'bg-slate-100 text-slate-700 border-slate-200' };
+    return { label: 'Check closing date', cls: 'bg-slate-100 text-slate-700 border-slate-200' };
   }
 
-  function getNsfasPreCheck(incomeBand) {
+  // NSFAS rules for 2027 (nsfas.org.za, 2027 cycle): bursary at R350 000 or less a year (gross household income);
+  // R600 000 or less for students with disabilities; SASSA grant recipients qualify automatically; a NEW loan for
+  // households between R350 000 and R600 000. The 2027 window ran 18 Sep - 31 Oct 2026 (no extension).
+  var NSFAS_CYCLE = { year: 2027, opened: '2026-09-18', closed: '2026-10-31' };
+  function nsfasWindowNote(now) {
+    var today = (now instanceof Date ? now : new Date()).toISOString().slice(0, 10);
+    if (today > NSFAS_CYCLE.closed) return ' NSFAS applications for ' + NSFAS_CYCLE.year + ' closed on 31 October 2026. The next round usually opens in September; if you already applied, check your status on myNSFAS.';
+    if (today >= NSFAS_CYCLE.opened) return ' NSFAS ' + NSFAS_CYCLE.year + ' applications are open until 31 October 2026. Applying is free.';
+    return '';
+  }
+  function getNsfasPreCheck(incomeBand, now) {
     var inc = Number(incomeBand) || 0;
+    var when = nsfasWindowNote(now);
     if (inc <= 350000) {
       return {
-        band: 'Within Standard NSFAS Income Threshold (<= R350,000/yr)',
-        detail: 'Household income falls within the published NSFAS bursary threshold for public universities and TVET colleges (subject to official academic and SASSA/SARS verification).',
+        band: 'NSFAS bursary range (R350 000 or less a year)',
+        detail: 'Your household income is within the NSFAS bursary limit for public universities and TVET colleges. SASSA grant recipients qualify automatically. You still need to be accepted to study, and NSFAS checks income itself.' + when,
         cls: 'border-l-emerald-700'
       };
     }
     if (inc <= 600000) {
       return {
-        band: 'Missing Middle Zone (R350,001 – R600,000/yr)',
-        detail: 'Typically above the standard NSFAS bursary threshold; check the NSFAS Missing Middle Loan Scheme, SETA bursaries, Funza Lushaka, and institutional merit awards.',
+        band: 'NSFAS loan range (R350 001 to R600 000 a year)',
+        detail: 'Too high for the NSFAS bursary, but you may qualify for the new NSFAS student loan. Students with a disability qualify for the bursary up to R600 000. Also look at Funza Lushaka (teaching), SETA bursaries and university merit awards.' + when,
         cls: 'border-l-amber-600'
       };
     }
     return {
-      band: 'Above Standard NSFAS & Missing Middle Thresholds (> R600,000/yr)',
-      detail: 'Focus on corporate/industry bursaries, SETA learnerships (paid workplace routes), merit scholarships, or lower-cost near-home TVET/UoT pathways.',
+      band: 'Above NSFAS limits (more than R600 000 a year)',
+      detail: 'Look at company and industry bursaries, SETA learnerships (you earn while you learn), merit scholarships, and lower-cost colleges close to home.',
       cls: 'border-l-slate-700'
     };
   }
+
 
   function getDaysUntilIso(iso) {
     var m = String(iso || '').match(/^(\d{4}-\d{2}-\d{2})$/);

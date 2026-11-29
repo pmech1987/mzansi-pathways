@@ -38,8 +38,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - name: Install Python dependencies
-        run: pip install -r requirements.txt
+      - name: Install Python dependencies (and the PDF/OCR tools the full check needs)
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y poppler-utils tesseract-ocr
+          pip install -r requirements.txt
 
       - name: Import programme sheets from inbox/
         id: import
@@ -62,10 +65,14 @@ jobs:
         run: |
           python3 scripts/build_catalogue.py
           python3 scripts/build_data_manifest.py
+          python3 scripts/build_coverage.py
 
       - name: Fetch open jobs from official employer boards
         if: github.event_name != 'push'
         continue-on-error: true
+        env:
+          ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID }}
+          ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
         run: python3 scripts/fetch_jobs.py
 
       - name: Roll the intake year over if one is due

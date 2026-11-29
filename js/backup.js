@@ -273,10 +273,10 @@
 
     var box = el('details', { id: 'v97-backup-box', className: 'v97-backup-box v105-settings-acc' });
     var title = el('summary', { className: 'v97-backup-title v105-acc-summary' }, 'Emergency Local Backup & Restore (v97)');
-    var desc = el('p', { className: 'v97-backup-desc' }, 'Unencrypted JSON export (SA IDs redacted). On shared phones or school PCs, prefer the AES-256-GCM Encrypted Backup below.');
+    var desc = el('p', { className: 'v97-backup-desc' }, 'A simple backup file of your marks and plans (ID numbers are removed). On shared phones or school PCs, prefer the AES-256-GCM Encrypted Backup below.');
     var row = el('div', { className: 'v97-backup-row' });
 
-    var btnExport = el('button', { type: 'button', id: 'v97-btn-export-json', className: 'v97-btn-primary' }, 'Download Backup (.json)');
+    var btnExport = el('button', { type: 'button', id: 'v97-btn-export-json', className: 'v97-btn-primary' }, 'Download backup file');
     var btnImport = el('button', { type: 'button', id: 'v97-btn-import-json', className: 'v97-btn-secondary' }, 'Restore Backup');
     var fileInput = el('input', { type: 'file', id: 'v97-import-file', accept: 'application/json,.json', className: 'hidden', 'aria-label': 'Choose Mzansi Pathways backup JSON file' });
     var status = el('div', { id: 'v97-backup-status', className: 'v97-backup-status', role: 'status', 'aria-live': 'polite' }, '');
@@ -478,7 +478,7 @@
       'aria-label': 'Backup encryption passphrase'
     });
     var row = el('div', { className: 'v97-backup-row' });
-    var btnEnc = el('button', { type: 'button', id: 'v99-btn-enc-export', className: 'v97-btn-primary' }, 'Encrypt & Download (.mzenc.json)');
+    var btnEnc = el('button', { type: 'button', id: 'v99-btn-enc-export', className: 'v97-btn-primary' }, 'Lock with a password and download');
     var btnDec = el('button', { type: 'button', id: 'v99-btn-enc-import', className: 'v97-btn-secondary' }, 'Decrypt & Restore');
     var fileIn = el('input', { type: 'file', id: 'v99-enc-file', accept: 'application/json,.json', className: 'hidden', 'aria-label': 'Choose encrypted backup file' });
     var status = el('div', { id: 'v99-crypto-status', className: 'v97-backup-status', role: 'status', 'aria-live': 'polite' }, '');
@@ -520,7 +520,7 @@
     });
 
     var diag = el('div', { id: 'v99-diag-line', className: 'v99-diag-line' },
-      'Runtime: v99 · Local storage: ' + storageUsageKb() + ' KB · Offline PWA: ' + (('serviceWorker' in navigator) ? 'Supported' : 'Unavailable')
+      'Saved on this phone: ' + storageUsageKb() + ' KB · Works offline: ' + (('serviceWorker' in navigator) ? 'Supported' : 'Unavailable')
     );
 
     row.appendChild(btnEnc);

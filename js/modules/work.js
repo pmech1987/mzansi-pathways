@@ -93,6 +93,8 @@
     var blob = ((w && w.employer) || '') + ' ' + ((w && w.url) || '') + ' ' + ((w && w.title) || '');
     blob = blob.toLowerCase();
     if (/learnership|internship|apprentic|trainee|\byouth\b|sayouth|\bintern\b/.test(blob)) return 'learn';
+    // A registered company name wins over a government link (adverts often point at gov.za portals).
+    if (/\(pty\)|\bpty\b|\bltd\b|\blimited\b|\binc\b|\b(?:npc|cc)\b/.test(String((w && w.employer) || '').toLowerCase())) return 'private';
     if (/gov\.za|\.gov\.|dpsa|department|municipal|provincial|public service|dpme|saps/.test(blob)) return 'gov';
     return 'private';
   }

@@ -50,7 +50,7 @@ async function main() {
   const { chromium } = await import('playwright-core');
   fs.mkdirSync(OUT, { recursive: true });
   const { srv, url } = await startServer();
-  const browser = await chromium.launch({ headless: true });
+  const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROME_PATH || undefined });
   const errors = [];
 
   try {
@@ -59,32 +59,47 @@ async function main() {
     page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
     await page.goto(url, { waitUntil: 'networkidle' });
 
-    const tabs = ['results', 'study', 'work', 'plan', 'careers'];
+    // `state` lives inside app.js (not on window), so switch tabs the way a learner does: by clicking a tab button.
+    const tabs = ['results', 'study', 'work', 'plan', 'careers', 'vault'];
+    let shots = 0;
     for (const theme of ['light', 'dark']) {
       await page.evaluate((isDark) => {
         document.body.classList.toggle('dark-mode', isDark);
       }, theme === 'dark');
 
       for (const tab of tabs) {
-        await page.evaluate((t) => {
-          if (typeof window.state === 'object' && typeof window.render === 'function') {
-            window.state.tab = t;
-            window.render();
-          }
+        const switched = await page.evaluate((t) => {
+          const btn = document.querySelector(`[data-tab="${t}"]`);
+          if (!btn) return false;
+          btn.click();
+          window.scrollTo(0, 0);
+          return true;
         }, tab);
-        await page.waitForTimeout(250);
-        const check = await page.evaluate(() => {
+        if (!switched) { errors.push(`${theme}/${tab}: no tab button found`); continue; }
+        await page.waitForTimeout(300);
+        const check = await page.evaluate((t) => {
           const text = document.body.innerText || '';
-          return {
-            hasFallback: text.includes('This screen could not load.'),
-            overflowPx: document.documentElement.scrollWidth - window.innerWidth,
-          };
-        });
+          const active = document.querySelector(`.tab-btn.active[data-tab="${t}"]`);
+          // <html> uses overflow-x: clip, so scrollWidth never grows. Find elements that really stick out instead,
+          // ignoring anything inside a sideways-scrolling container (tables, chip rows) or fixed to the screen.
+          const vw = window.innerWidth;
+          const scrolls = (el) => { for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) { const ox = getComputedStyle(p).overflowX; if (ox === 'auto' || ox === 'scroll' || ox === 'hidden' || ox === 'clip') return true; } return false; };
+          const wide = [...document.querySelectorAll('#app-main *')].filter((el) => {
+            const r = el.getBoundingClientRect();
+            if (r.width === 0 || r.right <= vw + 2) return false;
+            if (getComputedStyle(el).position === 'fixed') return false;
+            return !scrolls(el);
+          }).slice(0, 3).map((el) => `${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''} (right edge ${Math.round(el.getBoundingClientRect().right)}px)`);
+          return { hasFallback: text.includes('This screen could not load.'), isActive: !!active, wide };
+        }, tab);
         await page.screenshot({ path: path.join(OUT, `${theme}-${tab}.png`), fullPage: false });
+        shots++;
+        if (!check.isActive) errors.push(`${theme}/${tab}: tab did not become active`);
         if (check.hasFallback) errors.push(`${theme}/${tab}: hit emergency fallback banner`);
-        if (check.overflowPx > 4) errors.push(`${theme}/${tab}: horizontal overflow of ${check.overflowPx}px at 360px`);
+        if (check.wide.length) errors.push(`${theme}/${tab}: content wider than 360px: ${check.wide.join(', ')}`);
       }
     }
+    console.log(`captured ${shots} screenshots`);
   } finally {
     await browser.close();
     srv.close();
@@ -94,7 +109,7 @@ async function main() {
     console.error('VISUAL SMOKE FAILED:\n' + errors.join('\n'));
     process.exit(1);
   }
-  console.log('VISUAL SMOKE PASSED: 10 mobile 360px screenshots (light & dark) verified with 0 errors and 0 overflow');
+  console.log('VISUAL SMOKE PASSED: 12 mobile 360px screenshots (6 tabs, light & dark) verified with 0 errors and 0 overflow');
 }
 
 main().catch((err) => {

@@ -113,7 +113,7 @@
   const ROUTES = {
     hc: { label: 'Higher Certificates', hint: 'One-year entry-level qualifications, often used as a bridge to a diploma or degree. Ask the institution how credits carry over.' },
     diploma: { label: 'Diplomas', hint: 'Career-focused qualifications at universities and universities of technology.' },
-    tvet: { label: 'TVET: NATED and NC(V)', hint: 'Skills-based college courses that lead to a trade or career, with workplace training.' },
+    tvet: { label: 'TVET college courses (NC(V) and N4-N6)', hint: 'Skills-based college courses that lead to a trade or career, with workplace training.' },
     degree: { label: 'Degrees', hint: "Bachelor's and professional degrees you meet the minimums for." }
   };
   function routeOf(p) {
@@ -202,6 +202,12 @@
     q.rows.forEach(r => { c[r.ev.tier]++; });
     return c;
   }
+  // Same counts the Study screen shows by default ("one row per course"), so every screen quotes the same number.
+  function summaryByCourse(subs, E) {
+    const q = query(subs, E, { show: 'all' }), c = { qualify: 0, open: 0, close: 0, gap: 0, incomplete: 0 };
+    courseGroups(q.rows).forEach(g => { c[g.best.ev.tier]++; });
+    return c;
+  }
 
   // ---------------------------------------------------------------- course card
   // "Bridge to": diplomas and degrees in the same field at the same institution. The catalogue holds no credit or
@@ -254,7 +260,8 @@
         ${ev.tier === 'qualify' || ev.tier === 'open' ? `<div class="p-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900">${ev.reasons.map(esc).join(' · ')}</div>` : ''}
         ${p.requiresSelection ? '<div class="text-[11px] text-amber-900 font-semibold">Selection applies: meeting the minimum does not guarantee a place.</div>' : ''}
         ${(ev.indicative || p.status === 'pending_review') ? '<div class="text-[11px] font-semibold text-amber-900">Confirm on the official page before you apply.</div>' : ''}
-        <details class="mz-notes"><summary>Notes and source</summary><div class="text-[11px] mt-1"><a class="underline font-bold" href="./check_prospectus.html">Spot a mistake? Check the prospectus yourself</a></div>${p.note ? `<div class="text-[11px] text-slate-600 mt-1">${esc(p.note)}</div>` : ''}<div class="text-[10px] text-slate-500 mt-1">${p.status === 'pending_review' ? esc('Read from the prospectus (' + (p.sourceDoc || 'document') + (p.sourcePage ? ', ' + p.sourcePage : '') + '). Not yet checked by a second person: confirm on the official page.') : ev.indicative ? 'INDICATIVE typical requirement, not a copy of this year\'s prospectus. Confirm APS, subjects and whether LO counts on the official page.' : esc('Source: ' + (p.sourceDoc || '') + (p.sourcePage ? ', ' + p.sourcePage : ''))}</div></details>
+        <div class="mzr-flag" data-report-flag="${esc(p.id)}" hidden></div>
+        <details class="mz-notes"><summary>Notes and source</summary><div class="text-[11px] mt-1 flex flex-wrap items-center gap-2"><button type="button" class="mzr-open" data-report-prog="${esc(p.id)}" data-report-name="${esc(p.name)}" data-report-inst="${esc(inst.name)}">Something wrong? Report it</button><a class="underline font-bold" href="./check_prospectus.html">Check the prospectus yourself</a></div>${p.note ? `<div class="text-[11px] text-slate-600 mt-1">${esc(p.note)}</div>` : ''}<div class="text-[10px] text-slate-500 mt-1">${p.status === 'pending_review' ? esc('Read from the prospectus (' + (p.sourceDoc || 'document') + (p.sourcePage ? ', ' + p.sourcePage : '') + '). Not yet checked by a second person: confirm on the official page.') : ev.indicative ? 'INDICATIVE typical requirement, not a copy of this year\'s prospectus. Confirm APS, subjects and whether LO counts on the official page.' : esc('Source: ' + (p.sourceDoc || '') + (p.sourcePage ? ', ' + p.sourcePage : ''))}</div></details>
         <div class="flex flex-wrap gap-2 pt-1 border-t border-slate-100">
           <a href="${esc(inst.url)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white font-bold">Official site ↗</a>
           <button type="button" data-study-plan="${esc(p.id)}" aria-pressed="${(opts.saved || []).includes(p.id) ? 'true' : 'false'}" class="px-3 py-1.5 rounded-xl border font-bold ${(opts.saved || []).includes(p.id) ? 'bg-emerald-700 text-white border-emerald-700' : 'bg-blue-50 text-blue-900 border-blue-200'}">${(opts.saved || []).includes(p.id) ? '✓ In my Plan' : 'Add to Plan'}</button>
@@ -415,7 +422,11 @@
     const shown = view === 'course' ? [] : q.rows.slice(0, limit);
     const total = view === 'course' ? cgroups.length : q.rows.length, shownN = view === 'course' ? shownGroups.length : shown.length;
     const me = q.me, counts = { qualify: 0, open: 0, close: 0, gap: 0, incomplete: 0 };
-    if (view === 'course') cgroups.forEach(g => counts[g.best.ev.tier]++); else q.rows.forEach(r => counts[r.ev.tier]++);
+    // The three count tiles always describe the whole search (ignoring the Likely/Close/Everything filter),
+    // otherwise tapping "Likely" made "Close" read 0 and "Show everything" shrink to the filtered number.
+    const qAll = (f.show && f.show !== 'all') ? query(subs, E, Object.assign({}, f, { show: 'all' })) : q;
+    if (view === 'course') courseGroups(qAll.rows).forEach(g => counts[g.best.ev.tier]++); else qAll.rows.forEach(r => counts[r.ev.tier]++);
+    const allTotal = view === 'course' ? (qAll === q ? cgroups.length : courseGroups(qAll.rows).length) : qAll.rows.length;
     const none = institutionsWithoutData(allInst);
     const sel = (id, label, opts, cur) => `<select id="${id}" aria-label="${esc(label)}" class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold min-w-0">${opts.map(([v, l]) => `<option value="${esc(v)}" ${String(cur || 'all') === String(v) ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
     // group results by institution -> faculty, so every department is listed one by one
@@ -442,7 +453,7 @@
         <div class="grid grid-cols-3 gap-2 text-center text-[11px] font-extrabold">
           <button type="button" data-study-show="yes" class="p-2.5 rounded-xl border ${f.show === 'yes' ? 'ring-2 ring-emerald-500' : ''} bg-emerald-50 text-emerald-900 border-emerald-200"><div class="text-xl">${counts.qualify + counts.open}</div>Likely qualify / can apply</button>
           <button type="button" data-study-show="close" class="p-2.5 rounded-xl border ${f.show === 'close' ? 'ring-2 ring-amber-500' : ''} bg-amber-50 text-amber-900 border-amber-200"><div class="text-xl">${counts.close}</div>Close (small gap)</button>
-          <button type="button" data-study-show="all" class="p-2.5 rounded-xl border ${(!f.show || f.show === 'all') ? 'ring-2 ring-slate-500' : ''} bg-slate-50 text-slate-800 border-slate-200"><div class="text-xl">${total}</div>Show everything</button>
+          <button type="button" data-study-show="all" class="p-2.5 rounded-xl border ${(!f.show || f.show === 'all') ? 'ring-2 ring-slate-500' : ''} bg-slate-50 text-slate-800 border-slate-200"><div class="text-xl">${allTotal}</div>Show everything</button>
         </div>
         <input id="study-search" type="search" aria-label="Search courses, faculties, or institutions" value="${esc(f.q || '')}" placeholder="Search a course: foundation phase, law, nursing, IT, UNISA..." class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold" />
         <div class="flex flex-wrap gap-2">
@@ -583,9 +594,13 @@
   function jobQueryFor(car) {
     if (!car) return '';
     if (car.jobQuery) return car.jobQuery;
-    const w = String(car.title || '').replace(/\(.*?\)/g, '').split(/[\/,]|\band\b/i)[0].trim();
-    return w.split(/\s+/).slice(-1)[0] || w;
+    // "Professional / Enrolled Nurse" -> "Nurse", "Network Engineer / IT Technician" -> "Network Engineer".
+    const parts = String(car.title || '').replace(/\(.*?\)/g, '').split(/[\/,]|\band\b/i).map(x => x.trim()).filter(Boolean);
+    if (!parts.length) return '';
+    const ADJ = /^(professional|intermediate|senior|junior|public|general|qualified|enrolled)$/i;
+    if (parts.length > 1 && ADJ.test(parts[0])) return parts[parts.length - 1].split(/\s+/).slice(-1)[0];
+    return parts[0];
   }
 
-  root.MZCAT = { fieldsFor, jobQueryFor, load, evaluate, myNumbers, query, summaryFor, renderStudyPaths, bindStudy, uniSummary, LO_TEXT, TIER, FIELDS, expandReq, institutionsWithData, card };
+  root.MZCAT = { fieldsFor, jobQueryFor, load, evaluate, myNumbers, query, summaryFor, summaryByCourse, renderStudyPaths, bindStudy, uniSummary, LO_TEXT, TIER, FIELDS, expandReq, institutionsWithData, card };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -11,12 +11,12 @@
     work: ['Jobs', 'Qualify', 'My CV', 'Sources', 'Verify']
   };
   var RULES = {
-    results: [['My marks', /academic record/i], ['Overview', /./]],
+    results: [['My marks', /academic record|^your marks\b/i], ['Overview', /./]],
     careers: [['Explore', /career reality/i], ['Career path', /./]],
-    study: [['Institutions', /^institutions|institutions \(/i], ['Funding', /funding & bursaries/i], ['Guide', /how to read|other route types/i], ['Fit', /./]],
-    plan: [['Board', /decision board|funding pre-check|^plan\b/i], ['Costs & dates', /typical south african|can i afford/i], ['Documents', /./]],
-    vault: [['CV builder', /evidence vault|cv builder/i], ['Skills gap', /./]],
-    work: [['My CV', /ats friendly/i], ['Verify', /verify|scam/i], ['Qualify', /what have you completed|your aps/i], ['Jobs', /which jobs|automatic open-job|showing \d+ of \d+|active open job|no active open job|employer identity|official link|junior|sample|^free, legal/i], ['Sources', /./]]
+    study: [['Institutions', /^institutions|institutions \(/i], ['Funding', /funding & bursaries/i], ['Guide', /how to read|other route types|more ways in/i], ['Fit', /./]],
+    plan: [['Board', /decision board|funding pre-check|^plan\b|^my plan a, b and c/i], ['Costs & dates', /typical south african|can i afford|when things usually happen/i], ['Documents', /./]],
+    vault: [['CV builder', /evidence vault|cv builder|your proof and your cv/i], ['Skills gap', /./]],
+    work: [['My CV', /ats friendly|past online job systems/i], ['Verify', /verify|scam|check a (company|training provider)/i], ['Qualify', /what have you completed|your aps/i], ['Jobs', /which jobs|automatic open-job|jobs that match you|showing \d+ of \d+|active open job|no active open job|employer identity|official link|junior|sample|^free, legal|^where to find real jobs/i], ['Sources', /./]]
   };
   var cur = {};
   function tabNow() { var a = document.querySelector('nav[aria-label="Primary navigation"] .tab-btn.active'); return a ? a.getAttribute('data-tab') : 'results'; }
@@ -34,6 +34,9 @@
     return out;
   }
   function label(tab, el, idx) {
+    // A section can name its sub-tab directly (safer than matching heading text, which changes with copy edits).
+    var own = el.getAttribute && el.getAttribute('data-mz-sub');
+    if (own && (TABS[tab] || []).indexOf(own) >= 0) return own;
     if (tab === 'careers') return idx === 0 ? 'Explore' : 'Career path';
     var t = (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 90), r = RULES[tab] || [];
     for (var i = 0; i < r.length; i++) if (r[i][1].test(t)) return r[i][0];

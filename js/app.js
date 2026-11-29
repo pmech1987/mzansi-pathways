@@ -73,7 +73,7 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
       },
       {
         id: 'nkangala_tvet_eng', careerFamily: 'artisan', institution: 'Nkangala TVET College', campus: 'Witbank / Middelburg, Mpumalanga', province: 'Mpumalanga', distanceKmFromMp: 0,
-        route: 'Public TVET College', isUniversity: false, name: 'NC(V) / Report 191 Engineering & Diesel Studies', nqf: 'NQF 4–6', duration: '1–3 Years',
+        route: 'Public TVET College', isUniversity: false, name: 'NC(V) / N-course Engineering & Diesel Studies', nqf: 'NQF 4–6', duration: '1–3 Years',
         estAnnualCost: 'Public TVET Fees (NSFAS Bursary Eligible)', costLevel: 'Low (Near Home)',
         funding: ['NSFAS TVET Bursary', 'merSETA'], deadline: 'Nov / Jan Trimester Intake',
         verifiedRules: true, sourceTier: 'Sample — Verify Campus Offering', legitStatus: 'Public TVET (DHET)',
@@ -210,6 +210,9 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
       scanConfirmed: false,
       studyF: {}, studyCmp: [], studyPlanPicks: [], marksVerified: false, marksSig: '', workKind: 'all', workQual: 'all', qualLevel: '', qualField: ''
     };
+    // Fingerprint of the built-in example marks, so a first-time learner is told clearly that these are not their marks.
+    const EXAMPLE_MARKS_SIG = JSON.stringify(state.subjects.map(x => [x.name, x.mark]));
+    function showingExampleMarks() { return !state.marksVerified && JSON.stringify((state.subjects || []).map(x => [x.name, x.mark])) === EXAMPLE_MARKS_SIG; }
     let scamResult = null;
     const subjectHistory = [];
     function pushSubjectUndo() {
@@ -342,7 +345,7 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
     function renderMultiUniApsComparison(subs) { return window.MZResults.renderMultiUniApsComparison(subs); }
     const NEXT_90_DAYS_EVENTS = [
       { id: 'ump_2027_closing', title: 'UMP 2027 Undergraduate Closing (Verify ump.ac.za)', date: '2026-11-30', url: 'https://www.ump.ac.za/' },
-      { id: 'nsc_results_2027', title: '2026 NSC Matric Results Release (Verify DBE date)', date: '2027-01-12', url: 'https://www.education.gov.za/' },
+      { id: 'nsc_results_2027', title: 'Matric results (Class of 2026): expected mid-January, DBE confirms the exact day', date: '2027-01-13', url: 'https://www.education.gov.za/' },
       { id: 'nsc_remark_closing_2027', title: 'NSC Re-Mark / Re-Check Closing Date', date: '2027-01-25', url: 'https://www.education.gov.za/' },
       { id: 'nsc_may_june_2027_reg', title: 'May/June 2027 Second-Chance Rewrite Registration Closes', date: '2027-02-05', url: 'https://www.education.gov.za/' }
     ];
@@ -572,7 +575,9 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
           salary: String(j.salary || 'Verify on official advert').trim(),
           closing: cl || 'Open / Rolling',
           url,
-          trust: { id: 'Verified Employer / Public Feed', source: 'Imported Legal Open Feed', scam: 'Passed zero-fee & domain checks' }
+          sourceType: String(j.sourceType || ''),
+          // Honest label: a public feed is not a person checking the advert.
+          trust: { id: 'From a public job feed (not checked by a person)', source: j.sourceType === 'adzuna' ? 'Jobs by Adzuna' : 'Employer job board', scam: 'Passed the no-fee and safe-link checks' }
         });
       }
       return out;
@@ -776,6 +781,77 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
     }
 
     function findBottlenecks(subs) { return window.MZResults.findBottlenecks(subs, SAMPLE_PROGRAMMES, evaluateProgramme); }
+    // Honest "biggest bottleneck" line, measured against the real course catalogue (the demo routes are all unverified,
+    // so they can never show a gain and used to claim "you already meet minimum subject rules" for everyone).
+    // v160: "My next steps" journey — built from what the learner has really done.
+    function journeySnapshot() {
+      const nsc = evaluateNsc(getActiveSubjects());
+      const docs = state.docChecklist || {};
+      const days = d => (window.mzDeadlineIcs && typeof window.mzDeadlineIcs.daysUntil === 'function') ? window.mzDeadlineIcs.daysUntil(d) : null;
+      const deadlines = [];
+      // Only warn about plan deadlines once the learner has chosen or started a plan (the built-in picks are examples).
+      const ownPlan = !!state.journeyPlanTouched || Object.values(state.planStatus || {}).some(v => v && v !== 'Not Started');
+      if (ownPlan) ['A', 'B', 'C'].forEach(k => {
+        const p = SAMPLE_PROGRAMMES.find(x => x.id === (state.plans || {})[k]);
+        if (p && p.deadline) deadlines.push({ title: p.institution.replace(/\s*\(.*\)\s*$/, '') + ' (your Plan ' + k + ')', days: days(p.deadline) });
+      });
+      ((window.mzDeadlineIcs && window.mzDeadlineIcs.defaults) || []).filter(d => !/returning/i.test(d.id || '') && (!d.province || d.province === state.province)).forEach(d => deadlines.push({ title: d.short || d.title, days: days(d.date) }));
+      return {
+        marksComplete: !!nsc.complete, exampleMarks: showingExampleMarks(), marksVerified: marksAreVerified(), passLevel: nsc.passLevel,
+        mood: state.moodState, sawRoutes: !!state.journeySawRoutes, triedWhatIf: !!state.journeyTriedWhatIf,
+        picks: (state.studyPlanPicks || []).length,
+        planStarted: Object.values(state.planStatus || {}).some(v => v && v !== 'Not Started') || !!state.journeyPlanTouched,
+        docsDone: Object.values(docs).filter(Boolean).length, docsTotal: Object.keys(docs).length,
+        evidenceReal: (state.evidenceVault || []).some(e => e && e.id !== 'ev1'),
+        cvReady: !!String(state.cvName || '').trim() && !!(String(state.cvPhone || '').trim() || String(state.cvEmail || '').trim()),
+        savedJobs: (state.savedOpenJobs || []).length,
+        snoozed: window.MZJourney && window.MZJourney.snoozedIds ? window.MZJourney.snoozedIds() : [],
+        deadlines
+      };
+    }
+    function renderJourneyBlock() {
+      if (!window.MZJourney) return '';
+      try { return window.MZJourney.render(journeySnapshot()).html; } catch (e) { return ''; }
+    }
+    function journeyCountLabel() {
+      if (!window.MZJourney) return 'Readiness ' + getReadinessRing() + '%';
+      const j = window.MZJourney.computeJourney(journeySnapshot());
+      return j.doneN + ' of ' + j.total + ' steps done';
+    }
+    // Small "welcome back" card on the home screen, so the app picks up where the learner left off.
+    function updateHomeContinue() {
+      const home = document.getElementById('mz-home');
+      if (!home || !window.MZJourney) return;
+      let box = document.getElementById('mzh-continue');
+      const j = window.MZJourney.computeJourney(journeySnapshot());
+      if (j.doneN === 0 && !(j.next && j.next.urgent)) { if (box) box.remove(); return; }
+      if (!box) {
+        box = document.createElement('div'); box.id = 'mzh-continue';
+        const anchorEl = home.querySelector('.mzh-ask') || home.lastElementChild;
+        home.insertBefore(box, anchorEl && anchorEl.parentNode === home ? anchorEl : null);
+      }
+      const n = j.next;
+      box.innerHTML = toTrustedHtml(n
+        ? `<div class="mzj-next${n.urgent ? ' mzj-urgent' : ''}"><div class="mzj-kicker">Welcome back · ${j.doneN} of ${j.total} steps done</div><div class="mzj-title">${escapeHtml(n.title)}</div><p class="mzj-why">${escapeHtml(n.why)}</p><button type="button" class="mzj-go" data-tab="${escapeHtml(n.tab)}"${n.sub ? ` data-journey-sub="${escapeHtml(n.sub)}"` : ''}${n.quick ? ` data-journey-quick="${escapeHtml(n.quick)}"` : ''}>${escapeHtml(n.btn)} →</button></div>`
+        : `<div class="mzj-next mzj-done-all"><div class="mzj-title">You're ready to apply 🎉</div><p class="mzj-why">Keep an eye on your closing dates in My plan.</p></div>`);
+    }
+    // calendar.js loads after app.js: refresh the home card once every script is in, so deadlines count too.
+    window.addEventListener('load', () => { try { updateHomeContinue(); } catch (e) {} });
+    window.__mzJourneyQuick = q => {
+      state.noUniOnly = q === 'nouni';
+      if (q === 'nouni') state.journeySawRoutes = true;
+      if (q === 'yes' || q === 'close') state.studyF = { show: q };
+    };
+
+    function improveOptionsText() {
+      const subs = getActiveSubjects();
+      const summary = window.MZCAT ? (s => MZCAT.summaryByCourse(s, window)) : null;
+      const r = window.MZResults && window.MZResults.findCatalogueBottleneck ? window.MZResults.findCatalogueBottleneck(subs, summary) : null;
+      if (!r) return 'Enter all 7 subjects to see which subject would open the most courses.';
+      if (r.best) return `Your biggest lever is <u>${escapeHtml(r.best.subject)}</u>: going from ${r.best.from}% to ${r.best.to}% would open about ${r.best.unlocked} more ${r.best.unlocked === 1 ? 'course' : 'courses'}.`;
+      if (r.base === 0) return 'No single subject boost opens a course yet. Look at TVET, QCTO and work routes, and talk to your teacher about a rewrite plan.';
+      return 'A 10% boost in any one subject would not open more courses. Focus on applications and backup routes.';
+    }
 
     function openWhyModal(progId) {
       const p = SAMPLE_PROGRAMMES.find(x =>x.id === progId);
@@ -796,7 +872,7 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
           ${ev.reasons.map(r =>`<div class="text-emerald-800 font-semibold">✓ ${escapeHtml(r)}</div>`).join('')}
           ${ev.missing.map(m =>`<div class="text-rose-800 font-semibold">✗ ${escapeHtml(m)}</div>`).join('')}
           ${prevYearNote(p)}
-          <div class="text-[11px] text-slate-500 pt-1"><strong>Source:</strong>${escapeHtml(p.sourceTier)} · <strong>Est. Cost:</strong>${escapeHtml(p.estAnnualCost)}</div>
+          <div class="text-[11px] text-slate-500 pt-1"><strong>Source:</strong> ${escapeHtml(p.sourceTier)} · <strong>Est. Cost:</strong> ${escapeHtml(p.estAnnualCost)}</div>
         </div>
         ${ev.missing.length ? `
           <div class="space-y-1.5">
@@ -831,13 +907,14 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
     }
     function getHumanCheckIn() { return window.MZUI.getHumanCheckIn(state.moodState); }
 
+    // Readiness counts only what the learner has actually done (the built-in examples used to give everyone 75%).
     function getReadinessRing() {
       let score = 0;
-      if (Array.isArray(state.subjects) && state.subjects.length >= 6) score += 25;
-      if (state.plans && state.plans.A && state.plans.B && state.plans.C) score += 25;
+      if (evaluateNsc(getActiveSubjects()).complete && !showingExampleMarks()) score += 25;
+      if (state.plans && state.plans.A && state.plans.B && state.plans.C && Object.values(state.planStatus || {}).some(v => v && v !== 'Not Started')) score += 25;
       const docsDone = Object.values(state.docChecklist || {}).filter(Boolean).length;
       if (docsDone >= 3) score += 25;
-      if (Array.isArray(state.evidenceVault) && state.evidenceVault.length >= 1) score += 25;
+      if (Array.isArray(state.evidenceVault) && state.evidenceVault.some(e => e && e.id !== 'ev1')) score += 25;
       return score;
     }
 
@@ -917,62 +994,66 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
       const nsc = evaluateNsc(subs);
       const bottlenecks = findBottlenecks(state.subjects);
       const mathSub = state.subjects.find(s =>s.name === 'Mathematics' || s.name === 'Mathematical Literacy');
+      const exampleNote = showingExampleMarks() ? `<div id="example-marks-note" role="note" class="rounded-2xl bg-amber-50 border-2 border-amber-400 p-4 text-sm text-amber-950 space-y-2">
+            <div><strong>These are example marks, not yours.</strong> Type your own marks under <em>My marks</em>, or scan your results, so every course and job match is about you.</div>
+            <div class="flex flex-wrap gap-2"><button type="button" id="clear-example-marks-btn" data-k="marks" class="px-4 py-2 rounded-xl bg-slate-900 text-white font-extrabold text-xs">Clear example marks and type mine</button><button type="button" id="example-scan-btn" data-k="marks" class="px-4 py-2 rounded-xl bg-white border border-amber-400 font-extrabold text-xs">Scan or paste my results</button></div>
+          </div>` : '';
       return `
         <div class="space-y-4">
+          ${exampleNote}
+          ${renderJourneyBlock()}
           <section class="rounded-2xl bg-slate-900 text-white p-5 sm:p-6 shadow-sm border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-5">
             <div class="space-y-2.5">
-              <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-slate-800 border border-slate-700 text-[11px] font-semibold text-slate-200 tracking-wide uppercase">${escapeHtml(getGreeting())} · ${state.parentMode ? 'Parent / Guardian View' : 'Learner Assessment'} · ${escapeHtml(state.province)}</div>
-              <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">Post-School Pathway Assessment</h1>
-              <p class="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">Verify your NSC or N-course marks manually or by scanning your Statement of Results, inspect deterministic eligibility across University, TVET, QCTO, and workplace routes, and compare Plan A, B &amp; C.</p>
+              <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-slate-800 border border-slate-700 text-[11px] font-semibold text-slate-200 tracking-wide uppercase">${escapeHtml(getGreeting())} · ${state.parentMode ? 'For parents and guardians' : 'Your results'} · ${escapeHtml(state.province)}</div>
+              <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">Your options after school</h1>
+              <p class="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">Check your marks, see which universities, colleges, trades and jobs fit you, and build a Plan A, B and C you can actually follow. Everything stays on your phone.</p>
               <div class="flex flex-wrap items-center gap-1.5 pt-1 text-[11px] font-semibold">
-                <span class="text-slate-400 mr-1">Planning Focus:</span>
-                ${[['ready', 'Standard Intake'], ['stressed', 'Bridging & Support Routes'], ['second_chance', 'Rewrite / Subject Upgrade']].map(([mk, ml]) =>`<button type="button" data-mood="${mk}" class="px-2.5 py-1 rounded-md border transition ${state.moodState === mk ? 'bg-white text-slate-900 border-white font-bold' : 'bg-slate-800 text-slate-200 border-slate-700 hover:bg-slate-700'}">${ml}</button>`).join('')}
+                <span class="text-slate-400 mr-1">How do you feel about your results?</span>
+                ${[['ready', 'Applying as normal'], ['stressed', 'Marks lower than I hoped'], ['second_chance', 'I want to improve a subject']].map(([mk, ml]) =>`<button type="button" data-mood="${mk}" class="px-2.5 py-1 rounded-md border transition ${state.moodState === mk ? 'bg-white text-slate-900 border-white font-bold' : 'bg-slate-800 text-slate-200 border-slate-700 hover:bg-slate-700'}">${ml}</button>`).join('')}
               </div>
-              ${(() =>{ const hc = getHumanCheckIn(); return `<div class="p-2.5 rounded-xl bg-slate-800/80 border border-slate-700 text-xs text-slate-200 max-w-2xl"><strong class="text-white">${escapeHtml(hc.badge)}:</strong>${escapeHtml(hc.note)}</div>`; })()}
+              ${(() =>{ const hc = getHumanCheckIn(); return `<div class="p-2.5 rounded-xl bg-slate-800/80 border border-slate-700 text-xs text-slate-200 max-w-2xl"><strong class="text-white">${escapeHtml(hc.badge)}:</strong> ${escapeHtml(hc.note)}</div>`; })()}
             </div>
             <div class="bg-slate-800/90 rounded-xl p-4 min-w-[240px] border border-slate-700 space-y-2">
               <div class="flex items-center justify-between">
-                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">${state.whatIfActive ? 'Hypothetical What-If' : 'Confirmed NSC Summary'}</div>
-                <span class="px-2 py-0.5 rounded bg-emerald-900/60 text-emerald-300 border border-emerald-700/50 text-[10px] font-bold">Readiness ${getReadinessRing()}%</span>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">${state.whatIfActive ? 'Hypothetical What-If' : (marksAreVerified() ? 'Confirmed NSC summary' : (showingExampleMarks() ? 'Example marks (not yours)' : 'Your marks (not confirmed yet)'))}</div>
+                <span class="px-2 py-0.5 rounded bg-emerald-900/60 text-emerald-300 border border-emerald-700/50 text-[10px] font-bold">${escapeHtml(journeyCountLabel())}</span>
               </div>
               <div class="text-2xl font-extrabold tracking-tight text-white">APS ${nsc.aps ?? 'n/a'} <span class="text-xs font-medium text-slate-400">(excl. LO)</span></div>
               <div class="text-xs font-semibold text-emerald-300">${escapeHtml(nsc.passLevel)}</div>
-              <button type="button" id="speak-summary-btn" class="mt-1 w-full py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-100 text-[11px] font-bold border border-slate-600">Read Summary Aloud</button>
+              <button type="button" id="speak-summary-btn" class="mt-1 w-full py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-100 text-[11px] font-bold border border-slate-600">Read this to me</button>
             </div>
           </section>
 
-          <!-- Live Quick-Route Summary Chips -->
+          <!-- Live Quick-Route Summary Chips (counts come from the real course catalogue, not the demo routes) -->
           ${(() =>{
-            const strongN = SAMPLE_PROGRAMMES.filter(p =>{ const s = evaluateProgramme(subs, p).status; return s === 'Meets Minimums' || s === 'Conditional'; }).length;
-            const noUniN = SAMPLE_PROGRAMMES.filter(p =>!p.isUniversity).length;
+            const sm = window.MZCAT ? MZCAT.summaryByCourse(getActiveSubjects(), window) : null;
             const _cnt = window.MZSelectors ? window.MZSelectors.getCounts(state) : { docsReady: Object.values(state.docChecklist || {}).filter(Boolean).length, docsTotal: Object.keys(state.docChecklist || {}).length };
             const docsDone = _cnt.docsReady;
             const docsTot = _cnt.docsTotal;
+            const likelyN = sm ? sm.qualify + sm.open : 0;
+            const first = !sm ? '' : sm.incomplete
+              ? `<button type="button" data-tab="results" data-k="marks" class="px-3.5 py-2 rounded-2xl bg-amber-50 text-amber-950 border border-amber-300 hover:bg-amber-100">Enter all 7 subjects to see your courses</button>`
+              : `<button type="button" data-quick-route="yes" class="px-3.5 py-2 rounded-2xl bg-emerald-50 text-emerald-900 border border-emerald-200 hover:bg-emerald-100">✓ ${likelyN} ${likelyN === 1 ? 'course' : 'courses'} you likely qualify for</button>
+              <button type="button" data-quick-route="close" class="px-3.5 py-2 rounded-2xl bg-amber-50 text-amber-950 border border-amber-300 hover:bg-amber-100">≈ ${sm.close} close (a few marks short)</button>`;
             return `<div class="flex flex-wrap gap-2 text-xs font-extrabold">
-              <button type="button" data-quick-route="all" class="px-3.5 py-2 rounded-2xl bg-emerald-50 text-emerald-900 border border-emerald-200 hover:bg-emerald-100">${strongN} Matching Routes Ready</button>
-              <button type="button" data-quick-route="nouni" class="px-3.5 py-2 rounded-2xl bg-teal-50 text-teal-900 border border-teal-200 hover:bg-teal-100">${noUniN} Non-University Routes (TVET / QCTO / Work)</button>
-              <button type="button" data-tab="plan" class="px-3.5 py-2 rounded-2xl bg-blue-50 text-blue-900 border border-blue-200 hover:bg-blue-100">Docs Ready: ${docsDone}/${docsTot}</button>
+              ${first}
+              <button type="button" data-quick-route="nouni" class="px-3.5 py-2 rounded-2xl bg-teal-50 text-teal-900 border border-teal-200 hover:bg-teal-100">TVET, QCTO &amp; work routes</button>
+              <button type="button" data-tab="plan" class="px-3.5 py-2 rounded-2xl bg-blue-50 text-blue-900 border border-blue-200 hover:bg-blue-100">Docs ready: ${docsDone}/${docsTot}</button>
             </div>`;
           })()}
 
-          ${(() =>{
-            const nba = getNextBestAction(subs);
-            return `<div class="rounded-xl bg-white border border-slate-200 border-l-4 border-l-slate-900 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs shadow-sm">
-              <div><strong class="text-indigo-950">Next Best Step: ${escapeHtml(nba.title)}</strong><span class="text-indigo-900">— ${escapeHtml(nba.desc)}</span></div>
-              <button type="button" data-tab="${escapeHtml(nba.tab)}" class="px-3.5 py-1.5 rounded-xl bg-indigo-700 text-white font-extrabold hover:bg-indigo-800 shrink-0">${escapeHtml(nba.btn)}</button>
-            </div>`;
-          })()}
+
 
           <!-- Proactive "Don't Miss This" Bar -->
           <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
             <div class="p-3.5 rounded-xl bg-white border border-slate-200 border-l-4 border-l-amber-600 text-slate-700 shadow-sm">
-               <strong>Improve My Options:</strong>${bottlenecks.length ? `Your biggest bottleneck is <u>${escapeHtml(bottlenecks[0].subject)}</u> (${bottlenecks[0].from}% → ${bottlenecks[0].to}% unlocks +${bottlenecks[0].unlocked} programme).` : 'You already meet minimum subject rules for the loaded pathways.'}
+               <strong>Improve my options:</strong> ${improveOptionsText()}
             </div>
             <div class="p-3.5 rounded-xl bg-white border border-slate-200 border-l-4 border-l-emerald-700 text-slate-700 shadow-sm">
-               <strong>Plan A / B / C Active:</strong> Never rely on one competitive university — review your 3-tier backup plan in <strong>Plan A/B/C</strong>.
+               <strong>Have a backup:</strong> popular universities fill up fast. Keep a Plan B and a Plan C close to home in <strong>My plan</strong>.
             </div>
             <div class="p-3.5 rounded-xl bg-white border border-slate-200 border-l-4 border-l-blue-700 text-slate-700 shadow-sm">
-               <strong>Official CAS (Gov Service):</strong> WhatsApp <span class="font-mono">081 308 4196</span>for post-school placement guidance (replaced CACH from 2026).
+               <strong>No place yet? Free government help:</strong> WhatsApp CAS on <span class="font-mono">081 308 4196</span>. They help you find open spaces at universities and colleges.
             </div>
           </div>
 
@@ -980,18 +1061,18 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
             <div class="lg:col-span-8 bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
                 <div>
-                  <h2 class="text-base font-extrabold text-slate-900">Academic Record &amp; Statement Entry</h2>
+                  <h2 class="text-base font-extrabold text-slate-900">Your marks</h2>
                   <p class="text-[11px] text-slate-500 mt-0.5">Choose manual entry or scan your NSC Statement of Results / school report card locally.</p>
                 </div>
                 <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 text-xs font-bold">
-                  <button type="button" id="mode-manual-btn" class="px-3 py-1.5 rounded-lg transition ${!state.scannerOpen ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'}">Enter Manually</button>
-                  <button type="button" id="scan-results-btn" class="px-3 py-1.5 rounded-lg transition ${state.scannerOpen ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-700 hover:text-slate-900'}">Scan Report Photo</button>
+                  <button type="button" id="mode-manual-btn" class="px-3 py-1.5 rounded-lg transition ${!state.scannerOpen ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'}">Type my marks</button>
+                  <button type="button" id="scan-results-btn" class="px-3 py-1.5 rounded-lg transition ${state.scannerOpen ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-700 hover:text-slate-900'}">Scan a photo</button>
                 </div>
               </div>
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex flex-wrap gap-1.5">
-                  <button type="button" data-preset="tech" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 border border-slate-200 text-[11px] font-semibold hover:bg-slate-200">Sample: Tech Learner</button>
-                  <button type="button" data-preset="artisan" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 border border-slate-200 text-[11px] font-semibold hover:bg-slate-200">Sample: Artisan / TVET</button>
+                  <button type="button" data-preset="tech" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 border border-slate-200 text-[11px] font-semibold hover:bg-slate-200">Try an example: IT learner</button>
+                  <button type="button" data-preset="artisan" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 border border-slate-200 text-[11px] font-semibold hover:bg-slate-200">Try an example: trades learner</button>
                   <select id="quick-add-subject-select" aria-label="Quick add official NSC subject" class="px-2 py-1 rounded-lg bg-white text-slate-800 border border-slate-300 text-[11px] font-semibold">
                     <option value="">+ Quick-Add NSC Subject...</option>
                     ${['Accounting', 'Business Studies', 'Economics', 'Life Sciences', 'Physical Sciences', 'Mathematical Literacy', 'Computer Applications Technology', 'Engineering Graphics and Design', 'History', 'Geography', 'Agricultural Sciences', 'Tourism', 'Consumer Studies'].map(sub => `<option value="${sub}">${sub}</option>`).join('')}
@@ -1017,7 +1098,7 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
                   <div class="flex flex-wrap items-center gap-2">
                     <label class="px-3 py-2 rounded-xl bg-indigo-700 text-white font-extrabold cursor-pointer hover:bg-indigo-800">
                        Choose from Gallery / Files
-                      <input id="scan-image-input" type="file" accept="image/*" class="hidden" />
+                      <input id="scan-image-input" type="file" accept="image/*" class="mz-file" />
                     </label>
                     <select id="scan-doc-type-select" aria-label="Document type being scanned" class="px-2.5 py-2 rounded-xl bg-white text-slate-800 border border-slate-300 text-xs font-bold min-h-[44px]">
                       <option value="final_nsc" ${(state.scanDocType || 'final_nsc') === 'final_nsc' ? 'selected' : ''}>Doc: Final Grade 12 NSC Statement</option>
@@ -1026,7 +1107,7 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
                     </select>
                     <label class="px-3 py-2 rounded-xl bg-slate-800 text-white font-extrabold cursor-pointer hover:bg-slate-900 min-h-[44px]">
                       Take Photo
-                      <input id="scan-camera-input" type="file" accept="image/*" capture="environment" class="hidden" />
+                      <input id="scan-camera-input" type="file" accept="image/*" capture="environment" class="mz-file" />
                     </label>
                     <button type="button" id="scan-rotate-btn" class="px-2.5 py-2 rounded-xl bg-white text-slate-800 border border-slate-200 font-bold">↻ Rotate 90°</button>
                     <button type="button" id="scan-contrast-btn" class="px-2.5 py-2 rounded-xl bg-white text-slate-800 border border-slate-200 font-bold">Boost Contrast</button>
@@ -1108,7 +1189,7 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
                 `).join('')}
               </div>
               ${(() => {
-                const sm = window.MZCAT ? MZCAT.summaryFor(getActiveSubjects(), window) : { qualify: 0, open: 0, close: 0, incomplete: 0 };
+                const sm = window.MZCAT ? MZCAT.summaryByCourse(getActiveSubjects(), window) : { qualify: 0, open: 0, close: 0, incomplete: 0 };
                 const studyLine = sm.incomplete ? 'Enter all 7 subjects to see your courses' : (sm.qualify + sm.open) + ' courses you likely qualify for · ' + sm.close + ' close';
                 const ok = marksAreVerified();
                 return `<div class="space-y-2 pt-1">
@@ -1124,7 +1205,7 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
             <!-- Hypothetical What-If Simulator -->
             <div class="lg:col-span-4 bg-white rounded-3xl p-5 border ${state.whatIfActive ? 'border-amber-400 ring-2 ring-amber-200' : 'border-slate-200'} shadow-sm space-y-3">
               <div class="flex items-center justify-between">
-                <h2 class="text-sm font-extrabold text-slate-900">What-If Rewrite Simulator</h2>
+                <h2 class="text-sm font-extrabold text-slate-900">What if I improved a mark?</h2>
                 <button id="toggle-whatif" class="px-3 py-1 rounded-full text-xs font-extrabold ${state.whatIfActive ? 'bg-amber-500 text-white' : 'bg-slate-100 text-slate-700'}">${state.whatIfActive ? 'Hypothetical ON' : 'Off'}</button>
               </div>
               <p class="text-xs text-slate-600">Pick any subject to test a rewrite or Term-4 boost without changing your real saved marks.</p>
@@ -1143,7 +1224,7 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
               })()}
               <div class="text-[11px] text-slate-500">Hypothetical marks are always clearly labelled and kept separate from your real record.</div>
               <details id="aps-scale-details" class="pt-2 border-t border-slate-100 text-xs">
-                <summary class="cursor-pointer font-bold text-slate-800 hover:text-blue-800 select-none">NSC Level 1–7 APS Scale Reference</summary>
+                <summary class="cursor-pointer font-bold text-slate-800 hover:text-blue-800 select-none">How marks become APS points (levels 1 to 7)</summary>
                 <div class="mt-2 overflow-x-auto">
                   <table class="w-full text-[11px] text-left border-collapse">
                     <thead><tr class="border-b border-slate-200 text-slate-500"><th class="py-1">Level</th><th class="py-1">Mark Band</th><th class="py-1">Descriptor</th></tr></thead>
@@ -1176,7 +1257,7 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <div class="text-[11px] font-extrabold uppercase tracking-wide text-blue-700">Career Path · what you can become</div>
-                <h1 class="text-xl font-extrabold text-slate-900">Career Reality &amp; Pathway Explorer</h1>
+                <h1 class="text-xl font-extrabold text-slate-900">Explore careers</h1>
                 <p class="text-xs text-slate-600">Pick a career to see what the job really involves and how people grow in it. Then jump to the <strong>Study Path</strong> (courses) or the <strong>Work Path</strong> (open jobs) for that career.</p>
               </div>
               <select id="career-sector-filter" aria-label="Filter careers by sector" class="px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-xs font-bold text-slate-800">
@@ -1204,13 +1285,13 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
                     return `<span class="px-2.5 py-0.5 rounded-full font-bold ${hit ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-50 text-amber-900 border border-amber-200'}">${hit ? '✓ ' : ' '}${escapeHtml(s)}</span>`;
                   }).join('');
                 })()}</div>
-                <button type="button" data-tab="vault" class="mt-2 text-[11px] font-extrabold text-blue-700 underline">Build missing proof in Evidence Vault →</button>
+                <button type="button" data-tab="vault" class="mt-2 text-[11px] font-extrabold text-blue-700 underline">Add proof of your skills →</button>
               </div>
               <div>
                 <div class="font-extrabold text-slate-900 mb-1">Typical Progression Ladder:</div>
                 <div class="space-y-1">${car.ladder.map((st, idx) =>`<div class="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 font-semibold">${idx + 1}. ${escapeHtml(st)}</div>`).join('')}</div>
               </div>
-              <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-950 font-semibold"><strong>Reality Check:</strong>${escapeHtml(car.reality)}</div>
+              <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-950 font-semibold"><strong>Reality Check:</strong> ${escapeHtml(car.reality)}</div>
             </div>
 
             <!-- Study route + Work route for this career (kept separate) -->
@@ -1251,7 +1332,7 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
     function renderInstitutions() { return window.MZFunding.renderInstitutions({ MZDATA, state, SAMPLE_PROGRAMMES }); }
     function renderStudy() {
       const main = window.MZCAT ? MZCAT.renderStudyPaths(Object.assign({}, state, { _activeSubjects: getActiveSubjects }), window, MZDATA.state.institutions || []) : '';
-      const legacy = `<details class="mt-4 bg-white rounded-3xl p-4 border border-slate-200 shadow-sm"><summary class="font-extrabold text-sm cursor-pointer min-h-[44px] flex items-center">Other route types: QCTO occupational, apprenticeships and sample campus routes</summary><div class="mt-3">${renderStudyCore()}</div></details>`;
+      const legacy = `<details class="mt-4 bg-white rounded-3xl p-4 border border-slate-200 shadow-sm"><summary class="font-extrabold text-sm cursor-pointer min-h-[44px] flex items-center">More ways in: trades, apprenticeships and occupational courses</summary><div class="mt-3">${renderStudyCore()}</div></details>`;
       return main + legacy + renderInstitutions() + renderFunding();
     }
     function renderStudyCore() {
@@ -1284,7 +1365,7 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
             <div class="w-full flex flex-wrap gap-2"><select id="intake-year" aria-label="Intake year" class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold">${yrOpts}</select><select id="prov-filter" aria-label="Province" class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold">${prOpts}</select></div>
             ${yrHas ? '' : `<div class="w-full text-[11px] font-bold text-amber-900 bg-amber-50 border border-amber-200 rounded-xl p-2">No checked rules are loaded for ${state.intakeYear} yet. The pathways below are illustrative. Always confirm with the institution.${otherYearsHtml}</div>`}
             <div class="flex flex-wrap gap-2">
-              <button id="toggle-nouni" class="px-3.5 py-2 rounded-xl text-xs font-extrabold border ${state.noUniOnly ? 'bg-teal-700 text-white border-teal-700' : 'bg-teal-50 text-teal-900 border-teal-200'}">${state.noUniOnly ? '✓ No University Required: ON' : ' No University Required Mode'}</button>
+              <button id="toggle-nouni" class="px-3.5 py-2 rounded-xl text-xs font-extrabold border ${state.noUniOnly ? 'bg-teal-700 text-white border-teal-700' : 'bg-teal-50 text-teal-900 border-teal-200'}">${state.noUniOnly ? '✓ Showing options without university' : 'Show options without university'}</button>
               <button id="toggle-nearhome" class="px-3.5 py-2 rounded-xl text-xs font-extrabold border ${state.nearHomeOnly ? 'bg-blue-700 text-white border-blue-700' : 'bg-blue-50 text-blue-900 border-blue-200'}">${state.nearHomeOnly ? `✓ Near Home (${escapeHtml(state.province)}): ON` : ` I Cannot Relocate (${escapeHtml(state.province)})`}</button>
             </div>
             <select id="route-sort" aria-label="Sort Routes" class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold"><option value="eligibility" ${state.routeSort === 'eligibility' ? 'selected' : ''}>Sort: Best Eligibility</option><option value="near" ${state.routeSort === 'near' ? 'selected' : ''}>Sort: Near Home First</option></select>
@@ -1313,7 +1394,7 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
                     ${ev.missing.length ? `<div class="p-2 rounded-xl bg-rose-50 border border-rose-200 text-[11px] text-rose-900 font-semibold">${ev.missing.map(escapeHtml).join(' | ')}</div>` : ''}
                   </div>
                   <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
-                    <button data-why-prog="${escapeHtml(p.id)}" class="flex-1 py-2 rounded-xl bg-blue-700 text-white text-xs font-extrabold">Why? &amp; Closest Options</button>
+                    <button data-why-prog="${escapeHtml(p.id)}" class="flex-1 py-2 rounded-xl bg-blue-700 text-white text-xs font-extrabold">Why? What is closest?</button>
                     <button type="button" data-cmp-route="${escapeHtml(p.id)}" class="px-3 py-2 rounded-xl text-xs font-bold border ${(state.compareRouteIds || []).includes(p.id) ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 text-slate-700 border-slate-200'}">${(state.compareRouteIds || []).includes(p.id) ? '✓ Compare' : 'Compare'}</button>
                     <a href="${escapeHtml(p.officialUrl)}" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold">Portal ↗</a>
                   </div>
@@ -1327,15 +1408,15 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
             if (!cmp.length) return '';
             return `
               <section class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm overflow-x-auto space-y-2">
-                <h2 class="text-sm font-extrabold text-slate-900">Side-by-Side Route Comparison (${cmp.length} selected)</h2>
+                <h2 class="text-sm font-extrabold text-slate-900">Compare side by side (${cmp.length} selected)</h2>
                 <table class="mz-plan-table w-full text-xs text-left border-collapse">
                   <thead><tr class="border-b border-slate-200 text-slate-500"><th class="py-2 pr-3">Criteria</th>${cmp.map(p =>`<th class="py-2 px-3 font-extrabold text-slate-900">${escapeHtml(p.name)}</th>`).join('')}</tr></thead>
                   <tbody class="divide-y divide-slate-100">
-                    <tr><td class="py-2 pr-3 font-bold">Route</td>${cmp.map(p =>`<td class="py-2 px-3">${escapeHtml(p.route)} (${escapeHtml(p.nqf)})</td>`).join('')}</tr>
-                    <tr><td class="py-2 pr-3 font-bold">Eligibility</td>${cmp.map(p =>`<td class="py-2 px-3 font-bold">${escapeHtml(evaluateProgramme(subs, p).status)}</td>`).join('')}</tr>
-                    <tr><td class="py-2 pr-3 font-bold">Duration</td>${cmp.map(p =>`<td class="py-2 px-3">${escapeHtml(p.duration)}</td>`).join('')}</tr>
-                    <tr><td class="py-2 pr-3 font-bold">Est. Cost</td>${cmp.map(p =>`<td class="py-2 px-3">${escapeHtml(p.costLevel)}</td>`).join('')}</tr>
-                    <tr><td class="py-2 pr-3 font-bold">Legitimacy</td>${cmp.map(p =>`<td class="py-2 px-3">${escapeHtml(p.legitStatus)}</td>`).join('')}</tr>
+                    <tr><td class="py-2 pr-3 font-bold">Route</td>${cmp.map(p =>`<td data-label="${escapeHtml(p.name)}" class="py-2 px-3">${escapeHtml(p.route)} (${escapeHtml(p.nqf)})</td>`).join('')}</tr>
+                    <tr><td class="py-2 pr-3 font-bold">Eligibility</td>${cmp.map(p =>`<td data-label="${escapeHtml(p.name)}" class="py-2 px-3 font-bold">${escapeHtml(evaluateProgramme(subs, p).status)}</td>`).join('')}</tr>
+                    <tr><td class="py-2 pr-3 font-bold">Duration</td>${cmp.map(p =>`<td data-label="${escapeHtml(p.name)}" class="py-2 px-3">${escapeHtml(p.duration)}</td>`).join('')}</tr>
+                    <tr><td class="py-2 pr-3 font-bold">Est. Cost</td>${cmp.map(p =>`<td data-label="${escapeHtml(p.name)}" class="py-2 px-3">${escapeHtml(p.costLevel)}</td>`).join('')}</tr>
+                    <tr><td class="py-2 pr-3 font-bold">Legitimacy</td>${cmp.map(p =>`<td data-label="${escapeHtml(p.name)}" class="py-2 px-3">${escapeHtml(p.legitStatus)}</td>`).join('')}</tr>
                   </tbody>
                 </table>
               </section>
@@ -1344,7 +1425,7 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
 
           <!-- Interactive Prospectus Snippet Reader (Item #4 / #43) -->
           <section class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-2.5 text-xs">
-            <h2 class="text-sm font-extrabold text-slate-900">Prospectus Snippet Reader (Extract APS, Maths % &amp; Deadlines)</h2>
+            <h2 class="text-sm font-extrabold text-slate-900">Paste part of a prospectus and we pick out the rules</h2>
             <p class="text-slate-600">Paste any requirement paragraph from an official university or TVET prospectus to highlight key numbers (candidate check — always verify the original page).</p>
             <textarea id="prosp-input" aria-label="Paste prospectus lines to parse" rows="2" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs">${escapeHtml(state.prospectusText || '')}</textarea>
             ${(() =>{
@@ -1364,11 +1445,11 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
 
           <!-- Legitimacy & Provider Verification Check (Items #12 & #14) -->
           <section class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-2.5 text-xs">
-            <h2 class="text-sm font-extrabold text-slate-900">Check Provider &amp; Qualification Legitimacy (Avoid Bogus Colleges)</h2>
+            <h2 class="text-sm font-extrabold text-slate-900">Is this college real? Check before you pay</h2>
             <p class="text-slate-600">Before paying any registration fee to a private college or training provider, confirm three separate facts: (1) the qualification is registered on the NQF, (2) the specific campus/delivery site is registered or QCTO-accredited, and (3) the intake is currently open.</p>
             <div class="flex flex-wrap gap-2 font-bold">
               <a href="https://www.dhet.gov.za/" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-blue-50 text-blue-800 border border-blue-200 hover:bg-blue-100">DHET Private College Registers ↗</a>
-              <a href="https://www.qcto.org.za/" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100">QCTO Accredited SDP Search ↗</a>
+              <a href="https://www.qcto.org.za/" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100">Find a QCTO-approved training provider ↗</a>
               <a href="https://www.saqa.org.za/" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100">SAQA NQF Qualification Lookup ↗</a>
             </div>
           </section>
@@ -1388,11 +1469,11 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
           })()}
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h1 class="text-xl font-extrabold text-slate-900">${state.parentMode ? ' Parent / Guardian Decision Summary' : ' Plan A / Plan B / Plan C Decision Board'}</h1>
+              <h1 class="text-xl font-extrabold text-slate-900">${state.parentMode ? ' Parent / Guardian Decision Summary' : ' My Plan A, B and C'}</h1>
               <p class="text-xs text-slate-600">Compare academic eligibility, affordability, distance from ${escapeHtml(state.province)}, funding, and deadlines side-by-side.</p>
               <div class="inline-block mt-1 px-2.5 py-0.5 rounded bg-blue-50 text-blue-900 border border-blue-200 text-[11px] font-bold">Application Progress: ${escapeHtml(getPlanSubmissionProgress().summary)}</div>
             </div>
-            <div class="flex flex-wrap gap-2"><button id="dl-dossier-btn" class="px-3.5 py-2 rounded-xl bg-blue-700 text-white text-xs font-bold">Download Dossier (.txt)</button><button id="speak-plan-btn" class="px-3.5 py-2 rounded-xl bg-purple-700 text-white text-xs font-bold">Read Plan Aloud</button><button id="copy-family-talk-btn" class="px-3.5 py-2 rounded-xl bg-teal-700 text-white text-xs font-bold">Family Talk Script</button><button id="copy-plan-btn" class="px-3.5 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold">Share Family Plan</button><button id="print-plan-btn" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Print Family Plan</button></div>
+            <div class="flex flex-wrap gap-2"><button id="dl-dossier-btn" class="px-3.5 py-2 rounded-xl bg-blue-700 text-white text-xs font-bold">Download my plan (.txt)</button><button id="speak-plan-btn" class="px-3.5 py-2 rounded-xl bg-purple-700 text-white text-xs font-bold">Read my plan to me</button><button id="copy-family-talk-btn" class="px-3.5 py-2 rounded-xl bg-teal-700 text-white text-xs font-bold">Help me talk to my family</button><button id="copy-plan-btn" class="px-3.5 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold">Share Family Plan</button><button id="print-plan-btn" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Print Family Plan</button></div>
           </div>
 
           ${(() => {
@@ -1407,7 +1488,7 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
           })()}
 
           <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm overflow-x-auto">
-            <table class="w-full text-xs text-left border-collapse">
+            <table class="mz-plan-table w-full text-xs text-left border-collapse">
               <thead>
                 <tr class="border-b border-slate-200 text-slate-500">
                   <th class="py-2 pr-3">Plan</th>
@@ -1445,13 +1526,13 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
 
           <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-2.5 text-xs">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <h2 class="text-sm font-extrabold text-slate-900">Typical South African Application Season Calendar</h2>
+              <h2 class="text-sm font-extrabold text-slate-900">When things usually happen in the year</h2>
               <span class="text-[11px] text-slate-500 font-semibold">Indicative guide — verify exact dates on official portals</span>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
               <div class="p-3 rounded-2xl bg-blue-50 border border-blue-200"><div class="font-extrabold text-blue-900">Apr – Sep</div><div class="text-slate-700 mt-0.5">Public Universities &amp; UoTs main intake window (competitive degrees close earliest).</div></div>
               <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200"><div class="font-extrabold text-emerald-900">Sep – Nov</div><div class="text-slate-700 mt-0.5">NSFAS, corporate bursaries &amp; SETA funding cycles.</div></div>
-              <div class="p-3 rounded-2xl bg-teal-50 border border-teal-200"><div class="font-extrabold text-teal-900">Sep – Jan</div><div class="text-slate-700 mt-0.5">Public TVET NC(V) &amp; Report 191 trimester/semester applications.</div></div>
+              <div class="p-3 rounded-2xl bg-teal-50 border border-teal-200"><div class="font-extrabold text-teal-900">Sep – Jan</div><div class="text-slate-700 mt-0.5">Public TVET college applications (NC(V) and N-courses, each trimester or semester).</div></div>
               <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200"><div class="font-extrabold text-amber-900">Jan – Feb</div><div class="text-slate-700 mt-0.5">Late spaces &amp; official CAS placement support (WhatsApp 081 308 4196).</div></div>
             </div>
           </div>
@@ -1459,7 +1540,7 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
           <!-- Interactive "Can I Afford This?" Annual Cost Comparator (Item #10) -->
           <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-3 text-xs">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <h2 class="text-sm font-extrabold text-slate-900">"Can I Afford This?" — Annual Out-of-Pocket Comparison</h2>
+              <h2 class="text-sm font-extrabold text-slate-900">Can I afford this? What a year could cost</h2>
               <span class="text-[11px] text-slate-500 font-semibold">Edit with your real estimates — always verify official ${state.intakeYear} fees</span>
             </div>
             ${(() =>{
@@ -1521,7 +1602,7 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
           </div>
 
           <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-2 text-xs">
-            <h2 class="text-sm font-extrabold text-slate-900">Separate Funding Check (NSFAS &amp; SETA)</h2>
+            <h2 class="text-sm font-extrabold text-slate-900">Funding check (NSFAS and SETA)</h2>
             <p class="text-slate-600">Academic eligibility and funding are separate. Current household income band: <strong>R${Number(state.incomeBand).toLocaleString()}</strong> — ${state.incomeBand <= 350000 ? 'appears within the published R350,000 NSFAS household income threshold (still requires separate NSFAS application &amp; proof of admission).' : 'above the R350,000 NSFAS threshold — explore SETA bursaries, missing-middle loans, or employer apprenticeships.'}</p>
           </div>
         </div>
@@ -1540,27 +1621,27 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
             <div class="lg:col-span-7 bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-3.5">
               <div class="flex flex-wrap items-start justify-between gap-2">
                 <div>
-                  <h1 class="text-xl font-extrabold text-slate-900">Career Evidence Vault &amp; CV Builder</h1>
+                  <h1 class="text-xl font-extrabold text-slate-900">Your proof and your CV</h1>
                   <p class="text-xs text-slate-600">Record real tasks you actually completed, or import details from a previous CV file or printed CV photo on-device.</p>
                 </div>
-                <div class="flex flex-wrap gap-1.5 shrink-0">
-                  <button type="button" id="matric-starter-btn" class="px-3 py-1.5 rounded-xl bg-blue-50 text-blue-900 border border-blue-200 text-xs font-bold hover:bg-blue-100">Just Finished Matric? Starter</button>
-                  <button type="button" id="cv-import-toggle-btn" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800">${state.cvImportOpen ? 'Close CV Importer' : 'Import / Scan Previous CV'}</button>
+                <div class="flex flex-wrap gap-1.5 max-w-full">
+                  <button type="button" id="matric-starter-btn" class="px-3 py-1.5 rounded-xl bg-blue-50 text-blue-900 border border-blue-200 text-xs font-bold hover:bg-blue-100">Just finished matric? Start here</button>
+                  <button type="button" id="cv-import-toggle-btn" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800">${state.cvImportOpen ? 'Close' : 'Use my old CV'}</button>
                 </div>
               </div>
               ${(() => {
                 const fr = getCvFreshnessStatus();
                 return `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 border-l-4 ${fr.stale ? 'border-l-amber-600' : 'border-l-emerald-700'} text-[11px] text-slate-700 flex flex-wrap items-center justify-between gap-2">
                   <div><span class="inline-block mr-2 px-2 py-0.5 rounded bg-slate-900 text-white text-[10px] font-bold">${escapeHtml(getCvReadinessScore().label)}</span><strong>CV Freshness:</strong> ${escapeHtml(fr.summary)}${fr.missing.length ? ` · <span class="text-amber-800">Optional missing fields (${escapeHtml(fr.missing.join(', '))}) are safely omitted on export rather than faked.</span>` : ' · Ready for single-column Word export.'}</div>
-                  <button type="button" data-cv-freshness="${escapeHtml(getCvFreshnessInfo(state.cvUpdatedAt).label)}" id="cv-mark-current-btn" class="px-2.5 py-1 rounded-lg bg-white text-slate-800 border border-slate-300 font-bold hover:bg-slate-100 shrink-0">Mark Current Today</button>
+                  <button type="button" data-cv-freshness="${escapeHtml(getCvFreshnessInfo(state.cvUpdatedAt).label)}" id="cv-mark-current-btn" class="px-2.5 py-1 rounded-lg bg-white text-slate-800 border border-slate-300 font-bold hover:bg-slate-100 shrink-0">My CV is up to date</button>
                 </div>`;
               })()}
               <details id="cv-missing-guide" class="p-3 rounded-xl bg-white border border-slate-200 text-xs">
-                <summary class="cursor-pointer font-bold text-slate-800 hover:text-blue-700 select-none">What if some CV details are missing? (First-Time Matriculant Guide)</summary>
+                <summary class="cursor-pointer font-bold text-slate-800 hover:text-blue-700 select-none">Missing some CV details? That's okay</summary>
                 <ul class="mt-2 space-y-1 text-[11px] text-slate-600 list-disc pl-4">
-                  <li><strong>No previous job or CV?</strong> Tap <em>Just Finished Matric? Starter</em> and list real school projects, practical labs, sport/prefect duties, or community help.</li>
+                  <li><strong>No previous job or CV?</strong> Tap <em>Just finished matric? Start here</em> and list real school projects, practical labs, sport/prefect duties, or community help.</li>
                   <li><strong>No email address yet?</strong> Leave email blank — Mzansi Pathways cleanly omits missing fields on Word/TXT export rather than printing placeholders.</li>
-                  <li><strong>Keep it current:</strong> Update your phone number, skills, and qualifications every 90 days and tap <em>Mark Current Today</em>.</li>
+                  <li><strong>Keep it current:</strong> Update your phone number, skills, and qualifications every 90 days and tap <em>My CV is up to date</em>.</li>
                 </ul>
               </details>
               ${state.cvImportOpen ? `
@@ -1572,15 +1653,15 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
                   <div class="flex flex-wrap gap-2">
                     <label class="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-bold cursor-pointer hover:bg-slate-800">
                       Upload CV (PDF / Word .docx / text)
-                      <input id="cv-file-input" type="file" accept=".pdf,.docx,.txt,.md,.html,.htm,.rtf" class="hidden" />
+                      <input id="cv-file-input" type="file" accept=".pdf,.docx,.txt,.md,.html,.htm,.rtf" class="mz-file" />
                     </label>
                     <label class="px-3 py-1.5 rounded-lg bg-blue-700 text-white font-bold cursor-pointer hover:bg-blue-800">
                       Scan Printed CV Photo
-                      <input id="cv-image-input" type="file" accept="image/*" class="hidden" />
+                      <input id="cv-image-input" type="file" accept="image/*" class="mz-file" />
                     </label>
                     <label class="px-3 py-2 rounded-xl bg-slate-800 text-white font-extrabold cursor-pointer hover:bg-slate-900 min-h-[44px]">
                       Take Photo
-                      <input id="cv-camera-input" type="file" accept="image/*" capture="environment" class="hidden" />
+                      <input id="cv-camera-input" type="file" accept="image/*" capture="environment" class="mz-file" />
                     </label>
                     <button type="button" id="cv-rotate-btn" class="px-2.5 py-1.5 rounded-lg bg-white text-slate-800 border border-slate-300 font-bold hover:bg-slate-100">↻ Rotate 90°</button>
                     <button type="button" id="cv-contrast-btn" class="px-2.5 py-1.5 rounded-lg bg-white text-slate-800 border border-slate-300 font-bold hover:bg-slate-100">Boost Contrast</button>
@@ -1617,10 +1698,10 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
                 </div>
               ` : ''}
               <form id="ev-form" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
-                <input id="ev-skill" required type="text" placeholder="Skill demonstrated (e.g. Router / VLAN Setup)" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold" />
-                <input id="ev-tools" required type="text" placeholder="Tools used (e.g. Packet Tracer, Excel, Spanners)" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs" />
-                <textarea id="ev-story" required rows="2" placeholder="What did YOU actually do and what was the real result? (Never invent numbers)" class="sm:col-span-2 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs"></textarea>
-                <button type="submit" class="sm:col-span-2 py-2 rounded-xl bg-blue-700 text-white text-xs font-extrabold">+ Add Real Evidence to Vault</button>
+                <input id="ev-skill" required type="text" placeholder="Skill demonstrated (e.g. Router / VLAN Setup)" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold" aria-label="Skill you showed" />
+                <input id="ev-tools" required type="text" placeholder="Tools used (e.g. Packet Tracer, Excel, Spanners)" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs" aria-label="Tools you used" />
+                <textarea id="ev-story" required rows="2" placeholder="What did YOU actually do and what was the real result? (Never invent numbers)" class="sm:col-span-2 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs" aria-label="What you did and what the result was" ></textarea>
+                <button type="submit" class="sm:col-span-2 py-2 rounded-xl bg-blue-700 text-white text-xs font-extrabold">+ Add this to my proof</button>
               </form>
               <div class="space-y-2">
                 ${evList.map((e, i) =>`
@@ -1637,14 +1718,14 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
                 `).join('')}
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-                <input id="cv-name" type="text" value="${escapeHtml(state.cvName)}" placeholder="Full Name for CV Export" class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold" />
-                <input id="cv-target-role" type="text" value="${escapeHtml(state.cvTargetRole || '')}" placeholder="Target Role (e.g. Junior IT Support)" class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold" />
-                <input id="cv-phone" type="text" value="${escapeHtml(state.cvPhone || '')}" placeholder="Phone (e.g. 082 555 0194)" class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs" />
-                <input id="cv-email" type="email" value="${escapeHtml(state.cvEmail || '')}" placeholder="Email (e.g. name@example.co.za)" class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs" />
-                <button type="button" id="save-cv-snapshot-btn" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">Save CV Version Locally</button>
+                <input id="cv-name" type="text" value="${escapeHtml(state.cvName)}" placeholder="Full Name for CV Export" class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold" aria-label="Your full name for the CV" />
+                <input id="cv-target-role" type="text" value="${escapeHtml(state.cvTargetRole || '')}" placeholder="Target Role (e.g. Junior IT Support)" class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold" aria-label="The job you are aiming for" />
+                <input id="cv-phone" type="text" value="${escapeHtml(state.cvPhone || '')}" placeholder="Phone (e.g. 082 555 0194)" class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs" aria-label="Phone number for your CV" />
+                <input id="cv-email" type="email" value="${escapeHtml(state.cvEmail || '')}" placeholder="Email (e.g. name@example.co.za)" class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs" aria-label="Email address for your CV" />
+                <button type="button" id="save-cv-snapshot-btn" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">Save this CV on my phone</button>
                 <button id="dl-cv-doc" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold">Export Word CV (.doc)</button>
-                <button type="button" id="dl-cv-txt" class="sm:col-span-2 px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-900 border border-slate-300 text-xs font-bold">Export Lightweight Plain-Text ATS CV (.txt)</button>
-                <button type="button" id="copy-cv-txt-btn" class="sm:col-span-2 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 border border-slate-300 text-xs font-bold">Copy Plain-Text CV to Clipboard</button>
+                <button type="button" id="dl-cv-txt" class="sm:col-span-2 px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-900 border border-slate-300 text-xs font-bold">Download a simple text CV (.txt)</button>
+                <button type="button" id="copy-cv-txt-btn" class="sm:col-span-2 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 border border-slate-300 text-xs font-bold">Copy my CV text</button>
               </div>
               ${(state.savedCvs && state.savedCvs.length) ? `
                 <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
@@ -1674,7 +1755,7 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
               </div>
             </div>
 
-            <!-- Skills Gap + Evidence-Based Interview Coach + Starter Projects -->
+            <!-- Skills Gap + Practise for an interview + Starter Projects -->
             <div class="lg:col-span-5 space-y-4">
               <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-2.5 text-xs">
                 <h2 class="text-sm font-extrabold text-slate-900">Skills Gap Check (Target: IT Support)</h2>
@@ -1688,7 +1769,7 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
 
               <div class="bg-white rounded-3xl p-5 border border-indigo-200 shadow-sm space-y-2.5 text-xs">
                 <div class="flex items-center justify-between">
-                  <h2 class="text-sm font-extrabold text-indigo-950">Evidence-Based Interview Coach</h2>
+                  <h2 class="text-sm font-extrabold text-indigo-950">Practise for an interview</h2>
                   <button id="next-int-q" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-800 font-bold">Next Question →</button>
                 </div>
                 ${activeEv ? `
@@ -1696,7 +1777,7 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
                     <div class="font-extrabold text-indigo-950">Based on your real entry ("${escapeHtml(activeEv.skill)}"):</div>
                     <p class="text-slate-800">"Tell me step-by-step how you used <strong>${escapeHtml(activeEv.tools)}</strong> when handling <strong>${escapeHtml(activeEv.skill)}</strong>. What went wrong first, and how did you confirm it was fixed?"</p>
                   </div>
-                  <textarea id="star-draft" rows="2" placeholder="Practice your honest answer here (Situation → Action → Tools → Real Result)..." class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-indigo-200 text-xs">${escapeHtml(state.starDraft || '')}</textarea>
+                  <textarea id="star-draft" rows="2" placeholder="Practice your honest answer here (Situation → Action → Tools → Real Result)..." class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-indigo-200 text-xs" aria-label="Your practice interview answer" >${escapeHtml(state.starDraft || '')}</textarea>
                   ${(() =>{
                     const g = evaluateStarAnswer(state.starDraft);
                     if (!g) return '<div class="text-[11px] text-slate-500">Type your real answer above for instant STAR structure feedback.</div>';
@@ -1710,7 +1791,7 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
               </div>
 
               <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-2 text-xs">
-                <h2 class="text-sm font-extrabold text-slate-900">No Experience? Build a Real Starter Project</h2>
+                <h2 class="text-sm font-extrabold text-slate-900">No experience yet? Build a small project</h2>
                 ${STARTER_PROJECTS.map(pr =>`<div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200"><div class="font-bold text-slate-900">${escapeHtml(pr.title)}</div><div class="text-[11px] text-slate-600 mt-0.5">${escapeHtml(pr.prompt)}</div></div>`).join('')}
               </div>
             </div>
@@ -1771,7 +1852,7 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
     }
     function atsCard() {
       return `<section id="ats-card" class="wq-card">
-        <h2 class="wq-h">Is my CV ATS friendly?</h2>
+        <h2 class="wq-h">Will my CV get past online job systems?</h2>
         <p class="wq-p">Many employers use software (an ATS) that reads your CV before a person does. Paste your CV text for a quick checklist. This is a rule-based check to help you fix common problems. It cannot promise a pass.</p>
         <label class="wq-lab">Your CV text<textarea id="ats-cv" rows="6" class="wq-in" placeholder="Paste your CV here...">${escapeHtml(state.cvRawText || '')}</textarea></label>
         <label class="wq-lab">Job advert (optional, to check key words)<textarea id="ats-ad" rows="3" class="wq-in" placeholder="Paste the job advert to see which key words you are missing"></textarea></label>
@@ -1798,19 +1879,44 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
             <div class="text-[11px] text-slate-400">Typical minimums only. The advert always has the final word.</div>
             <div class="flex flex-wrap gap-1.5 text-[11px] font-extrabold" id="work-kind-chips">${[['all', 'All jobs'], ['gov', 'Government posts'], ['learn', 'Learnerships & internships'], ['private', 'Private & local']].map(([k, l]) => `<button type="button" data-work-kind="${k}" class="px-3 py-1.5 rounded-full border ${wk === k ? 'bg-white text-slate-900 border-white' : 'bg-transparent text-white border-slate-500'}">${l}</button>`).join('')}</div>
           </section>
+          ${(() => {
+            const q = String(state.jobSearchQuery || '').trim();
+            const enc = encodeURIComponent(q || 'entry level');
+            const slug = encodeURIComponent((q || 'entry level').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''));
+            const sites = [
+              ['PNet', 'https://www.pnet.co.za/jobs/' + slug],
+              ['Careers24', 'https://www.careers24.com/jobs/kw-' + slug + '/'],
+              ['Indeed SA', 'https://za.indeed.com/jobs?q=' + enc + '&l=South+Africa'],
+              ['LinkedIn', 'https://www.linkedin.com/jobs/search/?keywords=' + enc + '&location=South%20Africa'],
+              ['Google Jobs', 'https://www.google.com/search?q=' + enc + '+jobs+South+Africa&ibp=htl;jobs'],
+              ['SA Youth (free data)', 'https://sayouth.mobi/'],
+              ['Government jobs (DPSA)', 'https://www.gov.za/about-government/government-jobs']
+            ];
+            return `<section data-mz-sub="Jobs" id="job-search-everywhere" class="rounded-2xl bg-white border-2 border-blue-700 p-4 shadow-sm space-y-2.5 text-xs">
+              <h2 class="text-base font-extrabold text-slate-900">Find jobs${q ? ': ' + escapeHtml(q) : ''}</h2>
+              <p class="text-slate-700">Search South Africa's biggest job sites in one tap. Each button opens that site's real, current results.</p>
+              <form id="job-everywhere-form" class="flex flex-wrap gap-2" role="search">
+                <label for="job-everywhere-input" class="sr-only">Job title or skill</label>
+                <input id="job-everywhere-input" type="search" value="${escapeHtml(q)}" placeholder="e.g. nurse, electrician, data capturer" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm" />
+                <button type="submit" class="px-4 py-2.5 rounded-xl bg-blue-700 text-white font-extrabold">Search</button>
+              </form>
+              <div class="flex flex-wrap gap-2">${sites.map(([n, u]) => `<a href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-slate-900 text-white font-bold">${escapeHtml(n)} ↗</a>`).join('')}</div>
+              <p class="text-[11px] text-amber-900 font-semibold">Never pay to apply, and never send your ID or bank details before a real interview.</p>
+            </section>`;
+          })()}
           ${workQualCard()}
           ${atsCard()}
           <div id="legal-free-jobs-card" class="rounded-2xl bg-white border border-slate-200 border-l-4 border-l-slate-900 p-4 shadow-sm space-y-2.5 text-xs">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 class="text-sm font-extrabold text-slate-900">Free, Legal Open-Job Sources (Zero Scraping · Still-Open Closing Dates)</h2>
-                <p class="text-slate-600 mt-0.5">Never pay fees and never rely on scraped boards. Use official South African portals below (weekly DPSA circulars stay open 2–3 weeks) or import a verified open-jobs JSON list:</p>
+                <h2 class="text-sm font-extrabold text-slate-900">Where to find real jobs (free and safe)</h2>
+                <p class="text-slate-600 mt-0.5">Never pay fees and never rely on scraped boards. Use official South African portals below (weekly DPSA circulars stay open 2–3 weeks):</p>
               </div>
-              <div class="flex flex-wrap gap-1.5 shrink-0">
-                <button type="button" id="dl-jobs-template-btn" class="px-3 py-1.5 rounded-lg bg-white text-slate-800 border border-slate-300 font-bold hover:bg-slate-100">Employer JSON Template</button>
+              <div class="flex flex-wrap gap-1.5 max-w-full">
+                <button type="button" id="dl-jobs-template-btn" class="px-3 py-1.5 rounded-lg bg-white text-slate-800 border border-slate-300 font-bold hover:bg-slate-100">For employers: job list template</button>
                 <label class="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-bold cursor-pointer hover:bg-slate-800">
-                  Import Open Jobs (.json)
-                  <input id="import-jobs-json-input" type="file" accept=".json" class="hidden" />
+                  For employers: add a job list file
+                  <input id="import-jobs-json-input" type="file" accept=".json" class="mz-file" />
                 </label>
               </div>
             </div>
@@ -1818,14 +1924,14 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
               <a href="https://www.gov.za/about-government/government-jobs" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-900 border border-slate-200 hover:bg-slate-200">SA Gov / Weekly DPSA Circulars ↗</a>
               <a href="https://www.labour.gov.za/vacancies" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-900 border border-slate-200 hover:bg-slate-200">Dept. of Employment &amp; Labour ↗</a>
               <a href="https://sayouth.mobi/" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-200 hover:bg-emerald-100">SA Youth (Data-Free) ↗</a>
-              <a href="https://docs.greenhouse.io/job-board.html" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-blue-50 text-blue-900 border border-blue-200 hover:bg-blue-100">Public ATS Feeds (Greenhouse) ↗</a>
+              <a href="https://docs.greenhouse.io/job-board.html" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-blue-50 text-blue-900 border border-blue-200 hover:bg-blue-100">Company job boards ↗</a>
               <a href="https://developer.adzuna.com/" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-blue-50 text-blue-900 border border-blue-200 hover:bg-blue-100">Adzuna Free SA API ↗</a>
             </div>
           </div>
           <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2.5 text-xs">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="font-extrabold text-slate-900">Automatic Open-Job Search &amp; Profile Match ${liveFeedLoadedCount ? `<span class="ml-1 px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px]">Live Feed: +${liveFeedLoadedCount}</span>` : ''}</div>
-              <div class="flex flex-wrap gap-1.5"><button type="button" id="refresh-live-jobs-btn" class="px-2.5 py-1.5 rounded-lg bg-white text-slate-800 border border-slate-300 font-bold hover:bg-slate-100">Refresh Live Feed</button>${(state.jobSearchQuery || state.savedJobsOnly || state.closingSoonOnly || state.itEntryJobsOnly || state.autoMatchJobsOnly || (state.jobProvinceFilter && state.jobProvinceFilter !== 'ALL')) ? '<button type="button" id="clear-job-filters-btn" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-800 border border-rose-200 font-bold hover:bg-rose-100">Reset Filters</button>' : ''}<button type="button" id="export-saved-jobs-csv-btn" class="px-2.5 py-1.5 rounded-lg bg-white text-slate-800 border border-slate-300 font-bold hover:bg-slate-100">Export CSV</button><button type="button" id="it-entry-jobs-btn" aria-pressed="${state.itEntryJobsOnly ? 'true' : 'false'}" class="px-2.5 py-1.5 rounded-lg font-bold border ${state.itEntryJobsOnly ? 'bg-indigo-700 text-white border-indigo-700' : 'bg-white text-slate-800 border-slate-300 hover:bg-slate-100'}">IT &amp; Entry-Level</button><button type="button" id="closing-soon-jobs-btn" aria-pressed="${state.closingSoonOnly ? 'true' : 'false'}" class="px-2.5 py-1.5 rounded-lg font-bold border ${state.closingSoonOnly ? 'bg-amber-700 text-white border-amber-700' : 'bg-white text-slate-800 border-slate-300 hover:bg-slate-100'}">Closing ≤7d</button><button type="button" id="saved-jobs-only-btn" aria-pressed="${state.savedJobsOnly ? 'true' : 'false'}" class="px-2.5 py-1.5 rounded-lg font-bold border ${state.savedJobsOnly ? 'bg-blue-700 text-white border-blue-700' : 'bg-white text-slate-800 border-slate-300 hover:bg-slate-100'}">Saved Only (${(state.savedOpenJobs || []).length})</button><button type="button" id="auto-job-match-btn" aria-pressed="${state.autoMatchJobsOnly ? 'true' : 'false'}" class="px-3 py-1.5 rounded-lg font-bold border ${state.autoMatchJobsOnly ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-100 text-slate-800 border-slate-300'}">${state.autoMatchJobsOnly ? 'Auto-Matched to My Profile: ON' : 'Auto-Match to My Profile & Province'}</button></div>
+              <div class="font-extrabold text-slate-900">Jobs that match you ${liveFeedLoadedCount ? `<span class="ml-1 px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px]">${liveFeedLoadedCount} new</span>` : ''}</div>
+              <div class="flex flex-wrap gap-1.5"><button type="button" id="refresh-live-jobs-btn" class="px-2.5 py-1.5 rounded-lg bg-white text-slate-800 border border-slate-300 font-bold hover:bg-slate-100">Check for new jobs</button>${(state.jobSearchQuery || state.savedJobsOnly || state.closingSoonOnly || state.itEntryJobsOnly || state.autoMatchJobsOnly || (state.jobProvinceFilter && state.jobProvinceFilter !== 'ALL')) ? '<button type="button" id="clear-job-filters-btn" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-800 border border-rose-200 font-bold hover:bg-rose-100">Reset Filters</button>' : ''}<button type="button" id="export-saved-jobs-csv-btn" class="px-2.5 py-1.5 rounded-lg bg-white text-slate-800 border border-slate-300 font-bold hover:bg-slate-100">Export CSV</button><button type="button" id="it-entry-jobs-btn" aria-pressed="${state.itEntryJobsOnly ? 'true' : 'false'}" class="px-2.5 py-1.5 rounded-lg font-bold border ${state.itEntryJobsOnly ? 'bg-indigo-700 text-white border-indigo-700' : 'bg-white text-slate-800 border-slate-300 hover:bg-slate-100'}">IT &amp; Entry-Level</button><button type="button" id="closing-soon-jobs-btn" aria-pressed="${state.closingSoonOnly ? 'true' : 'false'}" class="px-2.5 py-1.5 rounded-lg font-bold border ${state.closingSoonOnly ? 'bg-amber-700 text-white border-amber-700' : 'bg-white text-slate-800 border-slate-300 hover:bg-slate-100'}">Closing this week</button><button type="button" id="saved-jobs-only-btn" aria-pressed="${state.savedJobsOnly ? 'true' : 'false'}" class="px-2.5 py-1.5 rounded-lg font-bold border ${state.savedJobsOnly ? 'bg-blue-700 text-white border-blue-700' : 'bg-white text-slate-800 border-slate-300 hover:bg-slate-100'}">Saved Only (${(state.savedOpenJobs || []).length})</button><button type="button" id="auto-job-match-btn" aria-pressed="${state.autoMatchJobsOnly ? 'true' : 'false'}" class="px-3 py-1.5 rounded-lg font-bold border ${state.autoMatchJobsOnly ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-100 text-slate-800 border-slate-300'}">${state.autoMatchJobsOnly ? 'Auto-Matched to My Profile: ON' : 'Match to me and my province'}</button></div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
               <input id="auto-job-search-input" type="text" aria-label="Search open jobs" value="${escapeHtml(state.jobSearchQuery || '')}" placeholder="Search open jobs by role, skill, or town (e.g. Technician, Clerk, IT, Mpumalanga, eMalahleni)..." class="sm:col-span-6 w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs font-semibold" />
@@ -1880,6 +1986,7 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
               if (!items.length) return '<div class="md:col-span-2 p-5 rounded-2xl bg-white border border-slate-200 text-xs text-slate-600 flex flex-wrap items-center justify-between gap-2"><span>No active open jobs matched that filter. Reset filters, import an open-jobs JSON feed, or check the official SA portals below.</span><button type="button" data-empty-reset-jobs="1" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-bold">Clear All Filters</button></div>';
               return `<div class="md:col-span-2 text-[11px] font-semibold text-slate-600">Showing <strong>${items.length}</strong> of <strong>${totalActive}</strong> active open job${totalActive === 1 ? '' : 's'} (expired roles automatically hidden).</div>` + items.map(w =>`
               <article class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2 text-xs">
+                ${w.sourceType === 'adzuna' ? '<div class="mz-adzuna"><a href="https://www.adzuna.co.za/" target="_blank" rel="noopener noreferrer">Jobs</a> by <a href="https://www.adzuna.co.za/" target="_blank" rel="noopener noreferrer">Adzuna</a></div>' : ''}
                 <div class="flex flex-wrap items-center justify-between gap-1.5">
                   <div class="font-bold text-teal-700">${escapeHtml(w.employer)}${w.roleTrack === 'it_support' ? ' <span class="ml-1 px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-900 text-[10px] font-extrabold">IT Support</span>' : (w.roleTrack === 'entry_level' ? ' <span class="ml-1 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-900 text-[10px] font-extrabold">Entry-Level</span>' : '')}</div>
                   <div class="flex flex-wrap items-center gap-1">
@@ -1890,7 +1997,7 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
                 <div class="flex flex-wrap items-center gap-1.5"><span class="px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-extrabold">${escapeHtml(JOB_KINDS[w.kind] || 'Job')}</span>${window.MZWORK ? (() => { const q = MZWORK.jobQual(w), f = MZWORK.fits(state.qualLevel, w); return `<span class="wq-badge r${q.rank === null ? 'x' : q.rank}">${escapeHtml(q.label)}${q.inferred ? ' (guess)' : ''}</span>` + (q.rank >= 1 && f === true ? '<span class="wq-badge you">You have this level ✓</span>' : (q.rank >= 1 && f === false ? '<span class="wq-badge no">Above your level</span>' : '')) + (MZWORK.fieldFit(state.qualField, w) ? '<span class="wq-badge you">In your field</span>' : ''); })() : ''}</div>
                 <div class="text-slate-600">${escapeHtml(w.town)}, ${escapeHtml(w.province)}${(window.MZSelectors && window.MZSelectors.isSampleJob(w)) ? ' · Sample listing (check official portals below for live vacancies)' : ` · ${escapeHtml(w.salary)} · Closes ${escapeHtml(w.closing)}`}</div>
                 <div class="p-2 rounded-xl bg-blue-50 border border-blue-200 text-[11px] text-blue-950"><strong>Minimum to apply (typical):</strong> ${escapeHtml(JOB_KIND_HELP[w.kind] || '')}</div>
-                ${(() => { const _tr = window.MZSelectors ? window.MZSelectors.getTrust(w) : w.trust; return `<div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] space-y-0.5"><div><strong>Trust Status:</strong> ${escapeHtml(_tr.label || _tr.id || 'Not verified yet')}</div><div><strong>Source Check:</strong> ${escapeHtml(_tr.source || 'Not checked yet')}</div><div><strong>Scam Check:</strong> ${escapeHtml(_tr.scam || 'Not checked yet')}</div></div>`; })()}
+                ${(() => { const _tr = window.MZSelectors ? window.MZSelectors.getTrust(w) : w.trust; return `<div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] space-y-0.5"><div><strong>Is it real?</strong>  ${escapeHtml(_tr.label || _tr.id || 'Not verified yet')}</div><div><strong>Where it comes from:</strong>  ${escapeHtml(_tr.source || 'Not checked yet')}</div><div><strong>Scam check:</strong>  ${escapeHtml(_tr.scam || 'Not checked yet')}</div></div>`; })()}
                 <div class="flex flex-wrap items-center gap-2 pt-1">
                   <a href="${escapeHtml(w.url)}" target="_blank" rel="noopener noreferrer" class="inline-block px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold">Official Link ↗</a>
                   <button type="button" data-verify-job-employer="${escapeHtml(w.employer)}" data-verify-job-url="${escapeHtml(w.url)}" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-bold">Verify Employer</button>
@@ -1927,7 +2034,7 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
             </section>
           </div>
           <section id="gov-alerts-card" class="bg-white rounded-2xl p-5 border border-slate-200 border-l-4 border-l-emerald-700 shadow-sm space-y-2 text-xs">
-            <h2 class="text-sm font-extrabold text-slate-900">Official SA Government Opportunity &amp; Bursary Cycles (Zero Fees)</h2>
+            <h2 class="text-sm font-extrabold text-slate-900">When government jobs and bursaries open (always free)</h2>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-[11px] text-slate-700">
               <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200"><strong>Weekly DPSA Circulars:</strong> Published every Friday on <a href="https://www.gov.za/about-government/government-jobs" target="_blank" rel="noopener noreferrer" class="text-blue-700 font-bold underline">gov.za</a> (2–3 week closing windows).</div>
               <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200"><strong>NSFAS &amp; DHET Notices:</strong> Verify annual bursary &amp; Missing Middle windows on <a href="https://www.nsfas.org.za/" target="_blank" rel="noopener noreferrer" class="text-blue-700 font-bold underline">nsfas.org.za</a> &amp; <a href="https://www.dhet.gov.za/" target="_blank" rel="noopener noreferrer" class="text-blue-700 font-bold underline">dhet.gov.za</a>.</div>
@@ -1937,7 +2044,7 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
           ${renderMultiUniApsComparison(getActiveSubjects())}
           <section id="qcto-verify-wizard" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3 text-xs">
             <div>
-              <h2 class="text-sm font-extrabold text-slate-900">Verify a QCTO / Private Training Provider (Anti-Scam &amp; Legacy SAQA Check)</h2>
+              <h2 class="text-sm font-extrabold text-slate-900">Check a training provider before you pay</h2>
               <p class="text-slate-600 mt-0.5">QCTO accreditation is <strong>qualification-specific AND campus-site-specific</strong>. Never pay a private college before completing all 4 checks:</p>
             </div>
             <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-[11px]">
@@ -1952,7 +2059,7 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
             <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
               <div class="font-bold text-slate-900">Quick Offline DHET Private College Registration Format Checker</div>
               <div class="flex flex-wrap gap-2">
-                <input id="dhet-reg-check-input" type="text" placeholder="e.g. 2023/FE07/003 or 2008/HE07/004" class="flex-1 min-w-[200px] px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs font-mono" />
+                <input id="dhet-reg-check-input" type="text" placeholder="e.g. 2023/FE07/003 or 2008/HE07/004" class="flex-1 min-w-[200px] px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs font-mono" aria-label="College registration number to check" />
                 <button type="button" id="dhet-reg-check-btn" class="px-3.5 py-2 rounded-lg bg-slate-900 text-white font-bold hover:bg-slate-800">Check Format</button>
               </div>
               <div id="dhet-reg-check-out" class="text-[11px] font-semibold text-slate-700">Note: NATED Report 191 N1–N3 was phased out from 1 Jan 2024 (Gazette 49518); private colleges may not enrol new N1–N3 learners.</div>
@@ -1993,7 +2100,7 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
           </section>
           <section id="gov-watchlist-card" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3 text-xs">
             <div>
-              ${(() => { const overdueCount = (state.govWatchlist || []).filter(w => getPortalCheckStatus(w.lastChecked).overdue).length; return `<div class="flex flex-wrap items-center justify-between gap-2"><h2 class="text-sm font-extrabold text-slate-900">Personal Official Portal &amp; Municipal Check Tracker</h2><span class="px-2 py-0.5 rounded border text-[10px] font-bold ${overdueCount > 0 ? 'bg-amber-50 text-amber-900 border-amber-200' : 'bg-emerald-50 text-emerald-900 border-emerald-200'}">${overdueCount > 0 ? `${overdueCount} Due for Check` : 'All Up to Date'}</span>${overdueCount > 0 ? '<button type="button" id="mark-all-portals-checked-btn" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[10px] font-bold hover:bg-slate-800">Mark All Checked</button>' : ''}</div>`; })()}
+              ${(() => { const overdueCount = (state.govWatchlist || []).filter(w => getPortalCheckStatus(w.lastChecked).overdue).length; return `<div class="flex flex-wrap items-center justify-between gap-2"><h2 class="text-sm font-extrabold text-slate-900">Job sites I check</h2><span class="px-2 py-0.5 rounded border text-[10px] font-bold ${overdueCount > 0 ? 'bg-amber-50 text-amber-900 border-amber-200' : 'bg-emerald-50 text-emerald-900 border-emerald-200'}">${overdueCount > 0 ? `${overdueCount} Due for Check` : 'All Up to Date'}</span>${overdueCount > 0 ? '<button type="button" id="mark-all-portals-checked-btn" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[10px] font-bold hover:bg-slate-800">Mark All Checked</button>' : ''}</div>`; })()}
               <p class="text-slate-600 mt-0.5">Track when you last checked official government or local <code>.gov.za</code> municipal sites so you save mobile data and avoid checking quiet sites repeatedly.</p>
             </div>
             <div class="space-y-1.5">
@@ -2022,30 +2129,30 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
               <button type="button" data-quick-muni="City of Tshwane|https://www.tshwane.gov.za/" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-800 border border-slate-300 text-[11px] font-bold">+ Tshwane</button>
             </div>
             <form id="add-muni-form" class="grid grid-cols-1 sm:grid-cols-12 gap-2 pt-1">
-              <input id="muni-name" required type="text" placeholder="Type town, municipality or dept (e.g. Thembisile, eMalahleni, SAPS)" class="sm:col-span-5 px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs font-semibold" />
-              <input id="muni-url" type="url" placeholder="Official URL (optional — auto-found for SA gov/municipalities)" class="sm:col-span-5 px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs" />
+              <input id="muni-name" required type="text" placeholder="Type town, municipality or dept (e.g. Thembisile, eMalahleni, SAPS)" class="sm:col-span-5 px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs font-semibold" aria-label="Town, municipality or department name" />
+              <input id="muni-url" type="url" placeholder="Official URL (optional — auto-found for SA gov/municipalities)" class="sm:col-span-5 px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs" aria-label="Official website address (optional)" />
               <button type="submit" class="sm:col-span-2 py-2 rounded-lg bg-slate-900 text-white text-xs font-bold hover:bg-slate-800">+ Track</button>
             </form>
           </section>
           <section id="job-flyer-scanner" class="bg-white rounded-2xl p-5 border border-slate-200 border-l-4 border-l-blue-700 shadow-sm space-y-3 text-xs">
             <div>
-              <h2 class="text-sm font-extrabold text-slate-900">WhatsApp &amp; Facebook Job Flyer Photo Scanner (On-Device Trust Check)</h2>
+              <h2 class="text-sm font-extrabold text-slate-900">Got a job flyer on WhatsApp or Facebook? Check it</h2>
               <p class="text-slate-600 mt-0.5">Local SMEs often post vacancy flyers as images on WhatsApp or Facebook where automated scraping is illegal. Upload any job flyer photo here to check closing dates, email domain legitimacy, landlines, and scam flags locally.</p>
             </div>
             <div class="flex flex-wrap gap-2">
               <label class="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-bold cursor-pointer hover:bg-slate-800">
                 Upload / Snap Job Flyer Photo
-                <input id="flyer-image-input" type="file" accept="image/*" class="hidden" />
+                <input id="flyer-image-input" type="file" accept="image/*" class="mz-file" />
                     </label>
                     <label class="px-3 py-2 rounded-xl bg-slate-800 text-white font-extrabold cursor-pointer hover:bg-slate-900 min-h-[44px]">
                       Take Photo
-                      <input id="flyer-camera-input" type="file" accept="image/*" capture="environment" class="hidden" />
+                      <input id="flyer-camera-input" type="file" accept="image/*" capture="environment" class="mz-file" />
               </label>
               <button type="button" id="flyer-rotate-btn" class="px-2.5 py-1.5 rounded-lg bg-white text-slate-800 border border-slate-300 font-bold hover:bg-slate-100">↻ Rotate 90°</button>
               <button type="button" id="flyer-contrast-btn" class="px-2.5 py-1.5 rounded-lg bg-white text-slate-800 border border-slate-300 font-bold hover:bg-slate-100">Boost Contrast</button>
               <button type="button" id="flyer-detect-btn" class="px-3 py-1.5 rounded-lg bg-emerald-700 text-white font-bold hover:bg-emerald-800">Re-read Flyer</button>
               <button type="button" id="flyer-sample-btn" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-800 border border-slate-300 font-bold hover:bg-slate-200">Load Sample Local Flyer</button>
-              <button type="button" id="export-flyer-jobs-btn" class="px-3 py-1.5 rounded-lg bg-white text-slate-800 border border-slate-300 font-bold hover:bg-slate-100">Export Saved Jobs (.json)</button>
+              <button type="button" id="export-flyer-jobs-btn" class="px-3 py-1.5 rounded-lg bg-white text-slate-800 border border-slate-300 font-bold hover:bg-slate-100">Save my job list as a file</button>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
               <div class="bg-slate-50 rounded-xl p-2 border border-slate-200 text-center">
@@ -2053,7 +2160,7 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
                 <div id="flyer-canvas-status" class="text-[11px] text-slate-500 mt-1">Snap a job poster photo or paste Google Lens text on the right.</div>
               </div>
               <div class="space-y-2">
-                <textarea id="flyer-raw-text" rows="4" placeholder="Paste job flyer text (from Auto-Read or Google Lens)..." class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs">${escapeHtml(state.flyerRawText || '')}</textarea>
+                <textarea id="flyer-raw-text" rows="4" placeholder="Paste job flyer text (from Auto-Read or Google Lens)..." class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs" aria-label="Job flyer text" >${escapeHtml(state.flyerRawText || '')}</textarea>
                 <button type="button" id="flyer-parse-btn" class="w-full py-2 rounded-xl bg-blue-700 text-white font-bold hover:bg-blue-800">Analyze Flyer &amp; Trust Signals</button>
               </div>
             </div>
@@ -2087,7 +2194,7 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
                 <h2 class="text-sm font-extrabold text-slate-900">Local Town &amp; Ward Official Opportunity Finder (${escapeHtml(state.province)})</h2>
                 <p class="text-slate-600 mt-0.5">Enter your town or area (e.g. Siyabuswa, eMalahleni, Vaalbank, Mbombela) to launch legal, zero-scraping searches on public South African portals.</p>
               </div>
-              <input id="local-town-input" type="text" value="${escapeHtml(state.localTown || '')}" placeholder="Your Town / Ward" class="px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-xs font-bold" />
+              <input id="local-town-input" type="text" value="${escapeHtml(state.localTown || '')}" placeholder="Your Town / Ward" class="px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-xs font-bold" aria-label="Your town or ward" />
             </div>
             <div class="flex flex-wrap gap-2 text-[11px] font-bold">
               <a href="https://sayouth.mobi/" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-200 hover:bg-emerald-100">SA Youth (${escapeHtml(state.localTown || state.province)}) ↗</a>
@@ -2097,7 +2204,7 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
           </section>
           <section id="company-legit-card" class="bg-white rounded-2xl p-5 border border-slate-200 border-l-4 border-l-slate-900 shadow-sm space-y-3 text-xs">
             <div>
-              <h2 class="text-sm font-extrabold text-slate-900">Verify Any South African Company or Recruitment Agency (Free Official Registers)</h2>
+              <h2 class="text-sm font-extrabold text-slate-900">Check a company or recruitment agency</h2>
               <p class="text-slate-600 mt-0.5">Before sending your ID, banking details, or attending an interview, check whether the company or agency is genuinely registered using official free government registers (never scraped):</p>
             </div>
             <div class="flex flex-wrap gap-2 font-bold text-[11px]">
@@ -2109,7 +2216,7 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
               <button type="button" id="copy-registers-btn" class="px-3 py-1.5 rounded-lg bg-white text-slate-900 border border-slate-300 hover:bg-slate-100">Copy Official Links for WhatsApp</button>
             </div>
             <div class="flex flex-wrap items-center gap-2 pt-1">
-              <input id="cipc-check-input" type="text" placeholder="Check CIPC Reg No. format (e.g. 2018/123456/07)" class="flex-1 min-w-[220px] px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs font-mono" />
+              <input id="cipc-check-input" type="text" placeholder="Check CIPC Reg No. format (e.g. 2018/123456/07)" class="flex-1 min-w-[220px] px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs font-mono" aria-label="Company registration number to check" />
               <button type="button" id="cipc-check-btn" class="px-3.5 py-2 rounded-lg bg-slate-900 text-white font-bold hover:bg-slate-800">Check Format</button>
             </div>
             <div id="cipc-check-out" class="hidden p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-[11px] font-semibold text-slate-800"></div>
@@ -2128,11 +2235,11 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
             <div id="reg-out" role="status" aria-live="polite" class="hidden p-2.5 rounded-lg border text-[11px] font-semibold"></div>
           </section>
           <form id="scam-form" class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-2.5">
-            <h2 class="text-base font-extrabold text-slate-900">SA Recruitment Scam Indicator Scanner</h2>
-            <textarea id="scam-in" rows="3" required placeholder="Paste any suspicious WhatsApp, Facebook, or SMS job advert..." class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs"></textarea>
+            <h2 class="text-base font-extrabold text-slate-900">Is this job advert a scam?</h2>
+            <textarea id="scam-in" rows="3" required placeholder="Paste any suspicious WhatsApp, Facebook, or SMS job advert..." class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs" aria-label="Job advert text to check for scams" ></textarea>
             <div class="flex flex-wrap gap-2">
-              <button type="submit" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-extrabold hover:bg-rose-700">Check Risk Indicators</button> <button type="button" id="copy-scam-checklist-btn" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-bold">Copy Verification Checklist</button>
-              <button type="button" id="scam-sample-btn" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-800 border border-slate-300 text-xs font-bold hover:bg-slate-200">Test With Sample Scam Advert</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-extrabold hover:bg-rose-700">Check this advert</button> <button type="button" id="copy-scam-checklist-btn" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-bold">Copy Verification Checklist</button>
+              <button type="button" id="scam-sample-btn" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-800 border border-slate-300 text-xs font-bold hover:bg-slate-200">Try a fake example</button>
             </div>
             ${scamResult ? `<div class="p-3 rounded-2xl border text-xs font-bold ${scamResult.length ? 'bg-rose-50 border-rose-300 text-rose-900' : 'bg-emerald-50 border-emerald-300 text-emerald-900'}">${scamResult.length ? ' Risk indicators detected: ' + scamResult.map(escapeHtml).join(' | ') : ' No fee or free-email impersonation indicators detected — still verify on the official company site.'}</div>` : ''}
           </form>
@@ -2154,6 +2261,7 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
         else m.innerHTML = toTrustedHtml(renderWork());
         bindEvents();
         if (state.tab === 'study' && window.MZCAT) MZCAT.bindStudy(state, saveState, render, showToast, getActiveSubjects);
+        try { updateHomeContinue(); } catch (e) { /* the home card is optional */ }
       } catch (err) {
         state.tab = 'results';
         try { document.getElementById('app-main').innerHTML = toTrustedHtml(renderResults()); bindEvents(); showToast('Recovered view safely'); }
@@ -2168,6 +2276,7 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
       }
     }
     function render() { safeRender(); }
+    window.__mzRender = render;
 
     function bindEvents() {
       document.querySelectorAll('[data-sub-name]').forEach(el =>el.addEventListener('change', e =>{ state.subjects[Number(el.dataset.subName)].name = e.target.value.trim(); saveState(); render(); }));
@@ -2187,7 +2296,7 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
         if (target) { target[field] = Math.max(0, Number(e.target.value) || 0); saveState(); render(); }
       }));
       const tw = document.getElementById('toggle-whatif');
-      if (tw) tw.addEventListener('click', () =>{ state.whatIfActive = !state.whatIfActive; saveState(); render(); });
+      if (tw) tw.addEventListener('click', () =>{ state.whatIfActive = !state.whatIfActive; if (state.whatIfActive) state.journeyTriedWhatIf = true; saveState(); render(); });
       const ws = document.getElementById('whatif-sub-select'); if (ws) ws.addEventListener('change', e =>{ state.whatIfSubject = e.target.value; state.whatIfActive = true; saveState(); render(); });
       const wr = document.getElementById('whatif-range');
       if (wr) {
@@ -2259,8 +2368,11 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
         window._prT = setTimeout(() =>{ saveState(); render(); const el = document.getElementById('prosp-input'); if (el) el.focus(); }, 350);
       });
       document.querySelectorAll('[data-quick-route]').forEach(b =>b.addEventListener('click', () =>{
-        state.noUniOnly = b.dataset.quickRoute === 'nouni';
-        state.tab = 'study'; saveState(); render();
+        const q = b.dataset.quickRoute;
+        state.noUniOnly = q === 'nouni';
+        if (q === 'nouni') state.journeySawRoutes = true;
+        if (q === 'yes' || q === 'close') state.studyF = { show: q };
+        state.tab = 'study'; saveState(); render(); window.scrollTo(0, 0);
       }));
       const ccBtn = document.getElementById('copy-cover-btn');
       if (ccBtn) ccBtn.addEventListener('click', () =>{
@@ -2295,7 +2407,7 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
           ? state.studyPlanPicks.map(id => MZCAT.load().flat.find(x => x.id === id)).filter(Boolean).map(pp => `Saved: ${pp.name} @ ${pp._inst.short || pp._inst.name}${pp.minAps > 0 ? ' (APS ' + pp.minAps + '+)' : ''}`).join('\n')
           : '';
         const msg = `Mzansi Pathways Family Plan (${state.province}) | ${nsc.passLevel} (APS ${nsc.aps ?? 'n/a'})\n` + txt + (savedPicks ? `\n${savedPicks}` : '');
-        copyTextSafe(msg, 'Family Plan A/B/C copied for WhatsApp!', 'Could not auto-copy — use Download Dossier (.txt).');
+        copyTextSafe(msg, 'Family Plan A/B/C copied for WhatsApp!', 'Could not auto-copy — use Download my plan (.txt).');
       });
       document.querySelectorAll('[data-mood]').forEach(b =>b.addEventListener('click', () =>{ state.moodState = b.dataset.mood; saveState(); render(); }));
       const szBtn = document.getElementById('scan-zoom-btn');
@@ -2305,7 +2417,7 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
       const ftBtn = document.getElementById('copy-family-talk-btn');
       if (ftBtn) ftBtn.addEventListener('click', () =>{
         const msg = buildFamilyTalkScript();
-        copyTextSafe(msg, 'Family Talk Script copied!', 'Could not auto-copy — use Read Plan Aloud or Download Dossier (.txt).');
+        copyTextSafe(msg, 'Family talk copied. Share it with someone at home.', 'Could not copy. Try "Read my plan to me" or "Download my plan".');
       });
       const qas = document.getElementById('quick-add-subject-select');
       if (qas) qas.addEventListener('change', e => {
@@ -2325,13 +2437,27 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
       if (undoBtn) undoBtn.addEventListener('click', undoLastSubjects);
       const mmBtn = document.getElementById('mode-manual-btn');
       if (mmBtn) mmBtn.addEventListener('click', () =>{ state.scannerOpen = false; saveState(); render(); });
+      const cexBtn = document.getElementById('clear-example-marks-btn');
+      if (cexBtn) cexBtn.addEventListener('click', () => {
+        pushSubjectUndo();
+        state.subjects.forEach(x => { x.mark = null; });
+        state.scannerOpen = false; state.marksVerified = false; state.marksSig = '';
+        if (window.MZScreens) window.MZScreens.go('results', 'My marks');
+        saveState(); render(); window.scrollTo(0, 0);
+        setTimeout(() => { const f = document.querySelector('[data-sub-mark]'); if (f) f.focus(); }, 60);
+        showToast('Example marks cleared. Type your own marks.');
+      });
+      const exScan = document.getElementById('example-scan-btn');
+      if (exScan) exScan.addEventListener('click', () => { if (window.MZScreens) window.MZScreens.go('results', 'My marks'); state.scannerOpen = true; saveState(); render(); window.scrollTo(0, 0); });
+      const jef = document.getElementById('job-everywhere-form');
+      if (jef) jef.addEventListener('submit', ev => { ev.preventDefault(); const v = (document.getElementById('job-everywhere-input') || {}).value || ''; state.jobSearchQuery = String(v).trim().slice(0, 80); saveState(); render(); const box = document.getElementById('job-search-everywhere'); if (box) box.scrollIntoView({ block: 'start' }); });
       const srBtn = document.getElementById('scan-results-btn');
       if (srBtn) srBtn.addEventListener('click', () =>{ state.scannerOpen = true; saveState(); render(); });
       const vendorNotice = document.getElementById('ocr-vendor-notice');
       if (vendorNotice && window.MZOCR && typeof window.MZOCR.checkOfflineVendor === 'function') {
         window.MZOCR.checkOfflineVendor().then(ok => {
           if (!ok && vendorNotice.isConnected) {
-            vendorNotice.textContent = 'On-device photo auto-read (./vendor/tesseract/) is not bundled on this server yet. Paste your Google Lens or SMS statement text below, or switch to Enter Manually.';
+            vendorNotice.textContent = 'Photo reading is still being set up on this site. For now: copy the text from your results (Google Lens or the SMS) and paste it below, or tap Type my marks.';
             vendorNotice.classList.remove('hidden');
             const detBtn = document.getElementById('scan-detect-btn');
             if (detBtn) { detBtn.disabled = true; detBtn.classList.add('opacity-50'); }
@@ -3113,15 +3239,15 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
       const cs = e.target.closest && e.target.closest('[data-career-study]');
       if (cs) { state.studyF = { field: cs.dataset.careerStudy || 'all', show: 'all' }; state.tab = 'study'; saveState(); render(); window.scrollTo(0, 0); return; }
       const cj = e.target.closest && e.target.closest('[data-career-jobs]');
-      if (cj) { state.jobSearchQuery = cj.dataset.careerJobs || ''; state.jobProvinceFilter = 'ALL'; state.tab = 'work'; saveState(); render(); window.scrollTo(0, 0); return; }
+      if (cj) { state.jobSearchQuery = cj.dataset.careerJobs || ''; state.jobProvinceFilter = 'ALL'; state.tab = 'work'; if (window.MZScreens) window.MZScreens.go('work', 'Jobs'); saveState(); render(); window.scrollTo(0, 0); setTimeout(() => { const box = document.getElementById('job-search-everywhere'); if (box) box.scrollIntoView({ block: 'start' }); }, 60); return; }
       const pc = e.target.closest && e.target.closest('[data-pick-career]');
-      if (pc) { state.selectedCareerId = pc.dataset.pickCareer; saveState(); render(); return; }
+      if (pc) { state.selectedCareerId = pc.dataset.pickCareer; if (window.MZScreens) window.MZScreens.go('careers', 'Career path'); saveState(); render(); window.scrollTo(0, 0); return; }
       const wp = e.target.closest && e.target.closest('[data-why-prog]');
       if (wp) { openWhyModal(wp.dataset.whyProg); return; }
       const sp = e.target.closest && e.target.closest('[data-set-plan]');
       if (sp) {
         const [slot, pid] = sp.dataset.setPlan.split('|');
-        state.plans[slot] = pid; saveState();
+        state.plans[slot] = pid; state.journeyPlanTouched = true; saveState();
         document.getElementById('why-modal').classList.add('hidden');
         showToast(`Saved to Plan ${slot}!`);
         render(); return;
@@ -3205,14 +3331,14 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
         title: '1. Enter or Scan Your Statement of Results',
         demoLabel: 'Demo: Load Sample Scan ↗',
         demoAction: 'scan_demo',
-        body: 'On the <strong>Results</strong> tab, switch between <strong>Enter Manually</strong> and <strong>Scan Report Photo</strong>. Photos stay 100% on your device (never uploaded): you can rotate, boost contrast, zoom, auto-read or paste Google Lens text, and confirm every subject before saving.',
+        body: 'On the <strong>Results</strong> tab, switch between <strong>Type my marks</strong> and <strong>Scan a photo</strong>. Photos stay 100% on your device (never uploaded): you can rotate, boost contrast, zoom, auto-read or paste Google Lens text, and confirm every subject before saving.',
         example: '<strong>Worked Example:</strong> Uploading an NSC statement with English HL 64%, isiZulu FAL 70%, Maths 48%, Physical Sciences 51%, IT 68%, Geography 59%, and LO 80% calculates <strong>Bachelor\'s Pass · APS 27 (excl. LO)</strong>.'
       },
       {
         title: '2. How APS, Bottlenecks & What-If Work',
         demoLabel: 'Demo: Simulate Maths 60% ↗',
         demoAction: 'whatif_demo',
-        body: 'The engine calculates your APS excluding Life Orientation, flags if Home Language is below 40%, and highlights your single biggest <strong>Subject Bottleneck</strong>. Use the <strong>What-If Rewrite Simulator</strong> to test improving any subject without touching your real saved marks.',
+        body: 'The engine calculates your APS excluding Life Orientation, flags if Home Language is below 40%, and highlights your single biggest <strong>Subject Bottleneck</strong>. Use the <strong>What if I improved a mark?</strong> to test improving any subject without touching your real saved marks.',
         example: '<strong>Worked Example:</strong> Lifting Mathematics from 48% to 60% in What-If mode previews newly unlocked Computer Science and Engineering routes while keeping your confirmed marks safely isolated.'
       },
       {
@@ -3226,7 +3352,7 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
         title: '4. Plan A, B & C, Affordability & Family Talk',
         demoLabel: 'Demo: Open Plan A/B/C ↗',
         demoAction: 'plan_demo',
-        body: 'Never rely on a single competitive university. Assign a Reach (Plan A), Safe In-Province (Plan B), and Near-Home Backup (Plan C), compare annual tuition/accommodation costs side-by-side, track your 6 application documents, and copy a calm <strong>Family Talk Script</strong>.',
+        body: 'Never rely on a single competitive university. Assign a Reach (Plan A), Safe In-Province (Plan B), and Near-Home Backup (Plan C), compare annual tuition/accommodation costs side-by-side, track your 6 application documents, and copy a calm <strong>Help me talk to my family</strong>.',
         example: '<strong>Worked Example:</strong> Comparing Plan A (relocation ~R109k/yr) against Plan C (near-home TVET/bridging with NSFAS) exposes the real funding gap before application fees are spent.'
       },
       {
@@ -3302,7 +3428,7 @@ const toTrustedHtml = s => (window.MZUI ? window.MZUI.toTrustedHtml(s) : String(
         state.whatIfSubject = 'Mathematics';
         state.whatIfMaths = 60;
         saveState(); render();
-        showToast('Live Demo: What-If Rewrite Simulator ON (Mathematics -> 60%)');
+        showToast('Live Demo: What if I improved a mark? ON (Mathematics -> 60%)');
       } else if (action === 'nouni_demo') {
         state.tab = 'study';
         state.noUniOnly = true;

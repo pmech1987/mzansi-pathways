@@ -82,6 +82,7 @@ def audit_icons_and_manifest():
     for icon in mf.get('icons', []):
         src = icon.get('src', '')
         rel = src[2:] if src.startswith('./') else src.lstrip('/')
+        rel = rel.split('?', 1)[0].split('#', 1)[0]   # "?v=163" only tells phones to fetch a fresh copy
         full = os.path.join(ROOT, rel)
         if not os.path.isfile(full):
             err('manifest.json icon missing: %s' % src)
@@ -172,6 +173,10 @@ def audit_workflows():
             err('Broken multiline run: folding detected in %s' % rel)
         if 'scripts/run_all_checks.py' not in txt:
             err('Workflow %s does not gate commits on scripts/run_all_checks.py' % rel)
+        # The full check includes the prospectus-pipeline tests, which need pdftotext (poppler) and the Python packages.
+        # v163: Data refresh ran the check without them and failed with 5 errors + 1 failure that never happen locally.
+        elif 'poppler-utils' not in txt or 'pip install -r requirements.txt' not in txt:
+            err('Workflow %s runs scripts/run_all_checks.py without installing poppler-utils and requirements.txt' % rel)
 
 
 def workflow_problems(name, txt):

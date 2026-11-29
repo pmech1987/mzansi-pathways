@@ -7,8 +7,9 @@ Writes: favicon.svg, logo.svg (horizontal lockup), logo-mono.svg (one colour),
 icon-192.png, icon-512.png (rounded, transparent corners), icon-maskable-512.png
 (full-bleed, content inside the 80% safe zone), apple-touch-icon.png (180, full-bleed),
 og-image.png (1200x630 social/WhatsApp share card).
-Needs Pillow only. Idea of the mark: three routes (Plan A, B, C) merge into one
-path that rises to a single star. The "Y" shape quietly nods to the national flag.
+Needs Pillow only. Idea of the mark (v162, design "A: Sunrise path"): a road climbing a green hill toward a
+sun-gold sun, on navy. "Your way forward." It also reads as a person standing under the sun. Flat shapes only,
+so it stays clear at 16 px; the road is drawn wide enough to survive tiny sizes.
 """
 import math, os
 from PIL import Image, ImageDraw, ImageFont
@@ -16,15 +17,11 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 NAVY, NAVY2 = '#0e1b3d', '#16285a'
 BLUE, GREEN, AMBER, GOLD = '#6ea8ff', '#2fcf8f', '#f2a516', '#ffd24a'
-W = 10  # stroke width on the 128 grid
-
-# (kind, points) on a 128x128 grid. Cubic beziers: 4 points.
-ARMS = [
-    (BLUE,  [(22, 104), (26, 84), (50, 80), (64, 64)]),
-    (AMBER, [(106, 104), (102, 84), (78, 80), (64, 64)]),
-]
-STEM_GREEN = (GREEN, [(64, 108), (64, 92), (64, 78), (64, 64)])
-STAR = [(64, 10), (71, 29), (90, 36), (71, 43), (64, 63), (57, 43), (38, 36), (57, 29)]  # 4-point, apex up, tip rests on the junction
+ROAD_W = 9   # road width on the 128 grid (wide enough to see at 16 px)
+SUN = (64, 40, 16)                                   # cx, cy, r
+HILL = [(22, 108), (53, 61), (64, 75), (75, 61), (106, 108)]
+ROAD = [(64, 108), (58, 95), (70, 87), (64, 75)]      # cubic bezier up the middle of the hill
+HILL_GREEN, ROAD_WHITE = '#0f8a5f', '#ffffff'
 
 
 def bez(p, n=60):
@@ -42,7 +39,6 @@ def d(p):
 
 def mark_svg(bg=True, mono=None, rounded=True, scale=1.0):
     """Inner SVG elements of the mark. scale<1 shrinks content around the centre (maskable safe zone)."""
-    c = lambda col: mono or col
     g = 'transform="translate(%g %g) scale(%g)"' % (64 * (1 - scale), 64 * (1 - scale), scale)
     s = ''
     if bg:
@@ -50,12 +46,16 @@ def mark_svg(bg=True, mono=None, rounded=True, scale=1.0):
         s += '<rect width="128" height="128" rx="%d" fill="%s"/>' % (rx, mono and 'none' or NAVY)
         if not mono:
             s += '<rect width="128" height="128" rx="%d" fill="url(#mpSheen)"/>' % rx
-    s += '<g %s fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="%d">' % (g, W)
-    s += '<path d="%s" stroke="%s"/>' % (d(STEM_GREEN[1]), c(STEM_GREEN[0]))
-    for col, p in ARMS:
-        s += '<path d="%s" stroke="%s"/>' % (d(p), c(col))
+    hill = ' '.join('%g,%g' % q for q in HILL)
+    s += '<g %s>' % g
+    s += '<circle cx="%g" cy="%g" r="%g" fill="%s"/>' % (SUN[0], SUN[1], SUN[2], mono or AMBER)
+    if mono:   # one colour: the road is cut out of the hill so it works on any background
+        s += ('<mask id="mpRoad"><rect width="128" height="128" fill="#fff"/><path d="%s" stroke="#000" stroke-width="%d" '
+              'stroke-linecap="round" fill="none"/></mask><polygon points="%s" fill="%s" mask="url(#mpRoad)"/>') % (d(ROAD), ROAD_W, hill, mono)
+    else:
+        s += '<polygon points="%s" fill="%s" stroke="%s" stroke-width="2" stroke-linejoin="round"/>' % (hill, HILL_GREEN, HILL_GREEN)
+        s += '<path d="%s" stroke="%s" stroke-width="%d" stroke-linecap="round" fill="none"/>' % (d(ROAD), ROAD_WHITE, ROAD_W)
     s += '</g>'
-    s += '<polygon %s points="%s" fill="%s"/>' % (g, ' '.join('%g,%g' % q for q in STAR), c(GOLD))
     return s
 
 
@@ -92,16 +92,13 @@ def render_png(size, rounded=True, scale=1.0, ss=4):
     im = Image.composite(Image.alpha_composite(im, sheen), im, mask)
     dr = ImageDraw.Draw(im)
     f = lambda x, y: (k * (64 + (x - 64) * scale), k * (64 + (y - 64) * scale))
-    r = W * k * scale / 2
-
-    def stroke(col, pts):
-        for x, y in pts:
-            cx, cy = f(x, y)
-            dr.ellipse([cx - r, cy - r, cx + r, cy + r], fill=col)
-    stroke(STEM_GREEN[0], bez(STEM_GREEN[1], 400))
-    for col, p in ARMS:
-        stroke(col, bez(p, 400))
-    dr.polygon([f(*q) for q in STAR], fill=GOLD)
+    cx, cy = f(SUN[0], SUN[1]); rr = SUN[2] * k * scale
+    dr.ellipse([cx - rr, cy - rr, cx + rr, cy + rr], fill=AMBER)
+    dr.polygon([f(*q) for q in HILL], fill=HILL_GREEN)
+    r = ROAD_W * k * scale / 2
+    for x, y in bez(ROAD, 500):
+        px, py = f(x, y)
+        dr.ellipse([px - r, py - r, px + r, py + r], fill=ROAD_WHITE)
     return im.resize((size, size), Image.LANCZOS)
 
 

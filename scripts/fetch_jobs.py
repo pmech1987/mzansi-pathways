@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Refresh data/open_jobs_live.json from the public job-board APIs listed in data/public_ats_boards.json.
 
-Only official employer boards (Greenhouse / Lever public JSON APIs). No scraping, no job-board sites.
+Official employer boards (Greenhouse / Lever public JSON APIs) and, when keys are set, the official Adzuna job-search API for South Africa. No scraping.
 v98 Security & Compliance Upgrades:
   - Maps all 9 South African provinces (including Northern Cape & North West).
   - Blocks recruitment-scam fee phrases across title, location, and URL.
@@ -80,6 +80,38 @@ def fetch_lever(b):
     return [{'title': j.get('text'), 'location': (j.get('categories') or {}).get('location', '') or '', 'url': j.get('hostedUrl')} for j in d if isinstance(j, dict)]
 
 
+# Adzuna: a free, official job-search API that covers South Africa (country code "za"). Needs ADZUNA_APP_ID and
+# ADZUNA_APP_KEY (free at developer.adzuna.com) as GitHub secrets. The key travels in the query string because that is
+# how Adzuna's API works, so the URL is never logged. Each search is one call; a run makes at most len(ADZUNA_QUERIES).
+ADZUNA_QUERIES = ['learnership', 'internship', 'entry level', 'graduate programme', 'apprentice', 'general worker',
+                  'admin clerk', 'data capturer', 'call centre', 'retail assistant', 'it support', 'nurse', 'teacher',
+                  'electrician', 'driver', 'security officer']
+
+
+def fetch_adzuna(queries=None, app_id=None, app_key=None, per_page=50, getter=None):
+    app_id = app_id or os.environ.get('ADZUNA_APP_ID', '').strip()
+    app_key = app_key or os.environ.get('ADZUNA_APP_KEY', '').strip()
+    if not app_id or not app_key:
+        return None   # not configured: skip quietly
+    getter = getter or get_json
+    out = []
+    for q in (queries or ADZUNA_QUERIES):
+        url = 'https://api.adzuna.com/v1/api/jobs/za/search/1?' + urllib.parse.urlencode(
+            {'app_id': app_id, 'app_key': app_key, 'results_per_page': per_page, 'what': q, 'max_days_old': 21, 'sort_by': 'date', 'content-type': 'application/json'})
+        try:
+            d = getter(url)
+        except Exception as e:
+            C.log('WARN adzuna "%s" failed (%s)' % (q, type(e).__name__))   # never print the URL: it holds the key
+            continue
+        for j in (d or {}).get('results', []) or []:
+            if not isinstance(j, dict):
+                continue
+            loc = (j.get('location') or {}).get('display_name', '') or 'South Africa'
+            out.append({'title': j.get('title'), 'location': loc + ', South Africa', 'url': j.get('redirect_url'),
+                        'employer': ((j.get('company') or {}).get('display_name') or 'Employer (see advert)'), 'created': str(j.get('created', ''))[:10], 'query': q})
+    return out
+
+
 FOREIGN_LOC_RE = re.compile(
     r'\b(?:united states|usa|u\.s\.|united kingdom|london|germany|berlin|australia|sydney|melbourne|canada|toronto|india|singapore|dublin|ireland|netherlands|amsterdam|france|paris|spain|madrid|brazil|mexico|poland|warsaw|new york|san francisco|california|texas|emea\s*-\s*uk)\b',
     re.I,
@@ -150,10 +182,30 @@ def main(argv, fetchers=None):
         except Exception as e:
             C.log('WARN %s %s unreachable (%s): keeping its previous rows' % (kind, b['slug'], e))
             new += [j for j in old if j.get('sourceType') == kind and j.get('employer') == b['employer']]
-    if boards and ok_boards == 0:
+    adz = (fetchers.get('adzuna') or fetch_adzuna)()
+    if adz is None:
+        C.log('adzuna: not configured (add ADZUNA_APP_ID and ADZUNA_APP_KEY secrets for many more South African jobs)')
+        new += [j for j in old if j.get('sourceType') == 'adzuna']
+    else:
+        rows = []
+        for x in adz:
+            r = to_row(x, {'employer': scrub_popia_pii(x.get('employer')), 'defaultProvince': ''}, 'adzuna', keywords + ['south africa'])
+            if r:
+                if x.get('created'): r['postedAt'] = x['created']
+                r['searchedFor'] = x.get('query', '')
+                rows.append(r)
+        rows = deduplicate_jobs(rows)[:600]
+        if rows:
+            ok_boards += 1
+            new += rows
+            C.log('adzuna: %d South African roles' % len(rows))
+        else:
+            C.log('WARN adzuna returned nothing usable: keeping its previous rows')
+            new += [j for j in old if j.get('sourceType') == 'adzuna']
+    if (boards or adz is not None) and ok_boards == 0:
         C.log('No board reachable: leaving open_jobs_live.json untouched.')
         return 0
-    kept = [j for j in old if j.get('sourceType') not in ('greenhouse', 'lever')]  # hand-kept rows (DPSA circular, gov portal) are never removed
+    kept = [j for j in old if j.get('sourceType') not in ('greenhouse', 'lever', 'adzuna')]  # hand-kept rows (DPSA circular, gov portal) are never removed
     jobs = deduplicate_jobs(kept + sorted(new, key=lambda j: (j['employer'], j['title'])))
     by = {}
     for j in jobs:

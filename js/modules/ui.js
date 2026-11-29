@@ -93,19 +93,19 @@
   function getHumanCheckIn(moodState) {
     if (moodState === 'stressed') {
       return {
-        badge: 'Bridging & Alternative Pathways Active',
-        note: 'Even if Maths or Science felt tough, South Africa has real Higher Certificate bridging, TVET NC(V), NATED, and QCTO trade routes that lead to strong careers. Check Plan B and Plan C first.'
+        badge: 'You still have real options',
+        note: 'Lower marks are not the end. Higher Certificates, TVET colleges, trades and learnerships lead to good careers too. Start with your Plan B and Plan C.'
       };
     }
     if (moodState === 'second_chance') {
       return {
-        badge: 'Rewrite & Subject Upgrade Mode',
-        note: 'Use the What-If Rewrite Simulator on the right to see what upgrading one subject unlocks, or filter All Routes for No University Required and TVET options near home.'
+        badge: 'Improving a subject',
+        note: 'Use "What if I improved a mark?" to see what a better mark in one subject would open for you. You can rewrite through the Second Chance Programme.'
       };
     }
     return {
-      badge: 'Standard Intake Assessment',
-      note: 'Confirm your marks below (or scan your report card), check your biggest subject bottleneck, and lock in a backup route near home.'
+      badge: 'Let\'s get you ready',
+      note: 'Check your marks, see where you fit, then pick a backup option close to home.'
     };
   }
 

@@ -59,6 +59,23 @@ UNK_RE = re.compile(r'^\s*[A-Za-z][A-Za-z ,/&()\-]{3,50}?\s*[:=\u2013-]\s*(?:(?:
 UNK_IGNORE = re.compile(r'\b(?:aps|aggregate|total|points?|life\s+orientation|\blo\b|nqf|average|overall|minimum\s+of|credits?|duration|fees?|pass(?:es)?)\b', re.I)
 
 
+
+def parse_llm_json(txt):
+    """The AI's answer as a dict. Tolerates what models really send back: ```json fences, text before or after the
+    object, trailing commas and smart quotes around keys. Anything else still raises, so the page is retried later."""
+    t = str(txt or '').strip()
+    m = re.search(r'```(?:json|JSON)?\s*(.*?)```', t, re.S)
+    if m:
+        t = m.group(1).strip()
+    if '{' not in t or '}' not in t:
+        raise ValueError('no JSON object in the reply')
+    t = t[t.index('{'):t.rindex('}') + 1]
+    try:
+        return json.loads(t)
+    except ValueError:
+        t2 = re.sub(r',\s*([}\]])', r'\1', t).replace('\u201c', '"').replace('\u201d', '"')
+        return json.loads(t2)
+
 def unparsed_lines(block):
     return [l.strip()[:80] for l in block if UNK_RE.match(l) and not UNK_IGNORE.search(l) and not parse_marks(l)]
 
@@ -432,7 +449,7 @@ def llm_extract(pages, wanted_pages, call=None):
             try:
                 last_call = time.monotonic()
                 txt = call(prompt)
-                json.loads(txt[txt.index('{'):txt.rindex('}') + 1])
+                parse_llm_json(txt)
             except QuotaExhausted:
                 LAST['last_error'] = 'quota_exhausted'
                 stop = True; LAST['postponed'].add(pno); continue
@@ -454,7 +471,7 @@ def llm_extract(pages, wanted_pages, call=None):
                 cache = dict(list(cache.items())[-3000:])
             _write_json(cache_p, cache); _write_json(usage_p, usage)
         try:
-            data = json.loads(txt[txt.index('{'):txt.rindex('}') + 1])
+            data = parse_llm_json(txt)
         except Exception:
             LAST['postponed'].add(pno); continue
         LAST['done'].add(pno)

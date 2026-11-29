@@ -21,8 +21,8 @@ class TestV120UxPolishAndConvergence(unittest.TestCase):
 
     def test_whatsapp_og_image_is_absolute_https(self):
         html = read('index.html')
-        self.assertIn('property="og:image" content="https://pmech1987.github.io/mzansi-pathways/og-image.png"', html)
-        self.assertIn('property="og:url" content="https://pmech1987.github.io/mzansi-pathways/"', html)
+        self.assertIn('property="og:image" content="https://mzansi-pathways.pages.dev/og-image.png"', html)
+        self.assertIn('property="og:url" content="https://mzansi-pathways.pages.dev/"', html)
 
 if __name__ == '__main__':
     unittest.main()

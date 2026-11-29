@@ -73,7 +73,9 @@
     var docs = (state && state.docChecklist && typeof state.docChecklist === 'object') ? state.docChecklist : {};
     var docKeys = Object.keys(docs);
     var docsReady = docKeys.filter(function (k) { return !!docs[k]; }).length;
-    var plan = (state && state.plan && typeof state.plan === 'object') ? state.plan : {};
+    // The app stores Plan A/B/C in state.plans (older builds and tests used state.plan): accept both.
+    var planSrc = state && (state.plans || state.plan);
+    var plan = (planSrc && typeof planSrc === 'object') ? planSrc : {};
     var planSize = ['A', 'B', 'C'].filter(function (k) { return !!plan[k]; }).length;
     var savedJobs = Array.isArray(state && state.savedJobs) ? state.savedJobs.length : 0;
     return { docsReady: docsReady, docsTotal: docKeys.length, planSize: planSize, savedJobs: savedJobs };

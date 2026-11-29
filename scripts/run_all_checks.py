@@ -62,7 +62,13 @@ STEPS = [('data files are valid and safe', ['scripts/validate_data.py']),
          ('v155 Gemini 2026 model fallback, data-refresh pip deps & Termux SAST fallback', ['scripts/test_v155_live_ci_and_gemini_models.py']),
          ('v156 pipeline test isolation, fonttools & inline SA table-row extraction', ['scripts/test_v156_pipeline_isolation_and_table_rows.py']),
          ('v157 pipeline_state.json reset & docs/rows defense-in-depth', ['scripts/test_v157_pipeline_state_reset.py']),
-         ('v158 automation test isolation from live extracted rows', ['scripts/test_v158_automation_live_data_isolation.py'])]
+         ('v158 automation test isolation from live extracted rows', ['scripts/test_v158_automation_live_data_isolation.py']),
+         ('v161a honest counts, example marks, deadline badges, PDF import & real tab visual smoke', ['scripts/test_v161a_honest_counts_and_real_phone_fixes.py']),
+         ('v161b adaptive My next steps journey & plain-language copy', ['scripts/test_v161b_journey_and_plain_language.py']),
+         ('v161c learner feedback loop, journey snooze, TLS intermediate repair, bot-check & hand-downloaded PDFs', ['scripts/test_v161c_learning_loop_and_fetch_repairs.py']),
+         ('v162 careers open, real SA job search, Adzuna jobs, tidy Settings, scan never hangs', ['scripts/test_v162_careers_jobs_settings_scan.py']),
+         ('v163 logo A (Sunrise path), cache-busted icons & live-site share card', ['scripts/test_v163_logo_a_and_share.py']),
+         ('v164 workflows install PDF/OCR tools & tolerant AI JSON parser', ['scripts/test_v164_ci_tools_and_ai_json.py'])]
 
 
 def main():

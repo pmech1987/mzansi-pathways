@@ -1,4 +1,5 @@
 """Shared helpers for the Mzansi Pathways data scripts. Standard library only (Python 3.9+)."""
+import ssl
 import ipaddress, json, os, re, socket, sys, tempfile, unicodedata, urllib.parse, urllib.request
 from datetime import date, datetime, timedelta, timezone
 
@@ -136,14 +137,18 @@ class _SafeRedirect(urllib.request.HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
-def safe_open(req, timeout=30, allow_hosts=None):
+def safe_open(req, timeout=30, allow_hosts=None, context=None):
     """urlopen that refuses non-https and private addresses, also on every redirect, and follows at most 5 redirects.
     Redirects are not allowed to leave an allow-list when one is given (used for the AI providers)."""
+    if context is not None and (context.verify_mode != ssl.CERT_REQUIRED or not context.check_hostname):
+        raise UnsafeUrl('refusing a TLS context that does not verify certificates')
     if isinstance(req, str):
         req = urllib.request.Request(req)
     check_public_https(req.full_url, allow_hosts)
     handlers = [] if allow_hosts is not None else [_SafeRedirect()]
-    opener = urllib.request.build_opener(*handlers) if handlers else urllib.request.build_opener(_NoRedirect())
+    if context is not None:   # a stricter or repaired TLS context (scripts/tls_repair.py)
+        handlers.append(urllib.request.HTTPSHandler(context=context))
+    opener = urllib.request.build_opener(*handlers) if allow_hosts is None else urllib.request.build_opener(_NoRedirect(), *handlers)
     return opener.open(req, timeout=timeout)
 
 

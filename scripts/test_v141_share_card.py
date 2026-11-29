@@ -31,12 +31,12 @@ class TestV141ShareCardFontsFreshness(unittest.TestCase):
 
     def test_index_html_declares_1200x630_og_and_twitter_large_image(self):
         html = read('index.html')
-        self.assertIn('property="og:image" content="https://pmech1987.github.io/mzansi-pathways/og-image.png"', html)
+        self.assertIn('property="og:image" content="https://mzansi-pathways.pages.dev/og-image.png"', html)
         self.assertIn('property="og:image:width" content="1200"', html)
         self.assertIn('property="og:image:height" content="630"', html)
         self.assertIn('property="og:image:alt"', html)
         self.assertIn('name="twitter:card" content="summary_large_image"', html)
-        self.assertIn('name="twitter:image" content="https://pmech1987.github.io/mzansi-pathways/og-image.png"', html)
+        self.assertIn('name="twitter:image" content="https://mzansi-pathways.pages.dev/og-image.png"', html)
 
     def test_self_hosted_inter_woff2_under_60kb_and_csp_self(self):
         fonts = ('fonts/inter-400.woff2', 'fonts/inter-600.woff2', 'fonts/inter-700.woff2')

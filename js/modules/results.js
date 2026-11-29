@@ -71,6 +71,29 @@
     return out.sort(function (a, b) { return b.unlocked - a.unlocked; });
   }
 
+  // Which single subject, raised by `boost` points, opens the most real catalogue courses?
+  // summaryFn(subs) -> { qualify, open, close, incomplete }. Returns null when marks are incomplete.
+  function findCatalogueBottleneck(subs, summaryFn, boost) {
+    if (typeof summaryFn !== 'function') return null;
+    var step = boost || 10;
+    var list = Array.isArray(subs) ? subs : [];
+    var base = summaryFn(list);
+    if (!base || base.incomplete) return null;
+    var baseN = (base.qualify || 0) + (base.open || 0);
+    var best = null;
+    list.forEach(function (s, idx) {
+      var cur = parseMarkLocal(s && s.mark);
+      if (!s || s.isLifeOrientation || cur === null || cur >= 95) return;
+      var target = Math.min(100, Math.round(cur + step));
+      var sim = list.map(function (x, i) { return i === idx ? Object.assign({}, x, { mark: target }) : x; });
+      var r = summaryFn(sim);
+      if (!r || r.incomplete) return;
+      var gain = (r.qualify || 0) + (r.open || 0) - baseN;
+      if (gain > 0 && (!best || gain > best.unlocked)) best = { subject: s.name, from: cur, to: target, unlocked: gain };
+    });
+    return { base: baseN, best: best };
+  }
+
   function getNextBestAction(subs, state, evaluateNscFn) {
     var nsc = evaluateNscFn(subs);
     var hlLow = (subs || []).some(function (s) { var m = parseMarkLocal(s && s.mark); return s && s.isHomeLanguage && m !== null && m < 40; });
@@ -79,7 +102,7 @@
     var docs = (state && state.docChecklist) || {};
     var docsDone = Object.values(docs).filter(Boolean).length;
     var docsTot = Object.keys(docs).length;
-    if (docsDone < docsTot) return { title: 'Application documents ' + docsDone + '/' + docsTot + ' ready', desc: 'Check off your Statement of Results, Proof of Residence, and Z83/CV before deadlines close.', tab: 'plan', btn: 'Open Plan A/B/C & Docs →' };
+    if (docsDone < docsTot) return { title: 'Application documents ' + docsDone + '/' + docsTot + ' ready', desc: 'Check off your Statement of Results, Proof of Residence, and Z83/CV before deadlines close.', tab: 'plan', btn: 'Open my plan →' };
     return { title: 'Your ' + nsc.passLevel + ' (APS ' + (nsc.aps != null ? nsc.aps : 'n/a') + ') is ready', desc: 'Compare your Plan A, Plan B, and Plan C side-by-side and test affordability.', tab: 'plan', btn: 'Review Plan A/B/C →' };
   }
 
@@ -87,6 +110,7 @@
     markToLevel: markToLevel,
     renderMultiUniApsComparison: renderMultiUniApsComparison,
     findBottlenecks: findBottlenecks,
+    findCatalogueBottleneck: findCatalogueBottleneck,
     getNextBestAction: getNextBestAction
   };
 })(typeof window !== 'undefined' ? window : globalThis);

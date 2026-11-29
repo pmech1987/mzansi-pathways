@@ -1,7 +1,8 @@
 """Find and download each institution's official prospectus PDF. Only the institution's own website is ever used."""
-import hashlib, os, re, sys, time, urllib.error, urllib.request
+import hashlib, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 from html.parser import HTMLParser
 import mz_common as C
+import tls_repair as T
 from pipeline_verify import same_site
 
 UA = 'MzansiPathways-ProspectusBot/1.0 (reads public prospectus PDFs from official institution sites only)'
@@ -32,20 +33,43 @@ class _Links(HTMLParser):
             self.links.append((self._href, ' '.join(self._txt).strip())); self._href = None
 
 
-def http_get(url, limit=140 * 1024 * 1024, timeout=60, retries=2):
+_REPAIRED = {}   # host -> repaired SSLContext (or None if the repair was not possible)
+_CHALLENGE = re.compile(rb'just a moment|checking your browser|cf-chl|cf_chl|captcha|attention required|enable javascript and cookies|ddos protection|access denied|request unsuccessful|incapsula|sucuri', re.I)
+
+
+def http_get(url, limit=140 * 1024 * 1024, timeout=60, retries=3):
     headers = {'User-Agent': UA, 'Accept': 'text/html,application/pdf,*/*;q=0.8'}
     last_err = None
     for attempt in range(max(1, retries)):
         try:
             req = urllib.request.Request(url, headers=headers)
-            with C.safe_open(req, timeout=timeout) as r:
+            host = urllib.parse.urlsplit(url).hostname or ''
+            ctx = _REPAIRED.get(host)
+            with C.safe_open(req, timeout=timeout, context=ctx) as r:
                 return r.read(limit + 1), r.headers.get('Content-Type', '')
-        except urllib.error.HTTPError as e:
+        except urllib.error.URLError as e:
+            # A server that forgets its intermediate certificate: fetch it the way browsers do, then verify fully.
+            host = urllib.parse.urlsplit(url).hostname or ''
             last_err = e
-            if e.code not in _TRANSIENT_HTTP or attempt + 1 >= retries:
+            if T.is_missing_issuer(e):
+                if host not in _REPAIRED:
+                    _REPAIRED[host] = T.repaired_context(host)
+                    if _REPAIRED[host] is not None:
+                        C.log('%s: the server left out its intermediate certificate; fetched it from the certificate authority and verified the full chain' % host)
+                        try:
+                            with C.safe_open(urllib.request.Request(url, headers=headers), timeout=timeout, context=_REPAIRED[host]) as r:
+                                return r.read(limit + 1), r.headers.get('Content-Type', '')
+                        except urllib.error.URLError as e2:
+                            last_err = e2
+                raise last_err   # a certificate problem does not fix itself by retrying
+            if isinstance(e, urllib.error.HTTPError):
+                if e.code not in _TRANSIENT_HTTP or attempt + 1 >= retries:
+                    raise
+                time.sleep(1.5 * (attempt + 1)); continue
+            if attempt + 1 >= retries:
                 raise
             time.sleep(1.5 * (attempt + 1))
-        except (urllib.error.URLError, TimeoutError, OSError) as e:
+        except (TimeoutError, OSError) as e:
             last_err = e
             if attempt + 1 >= retries:
                 raise
@@ -136,10 +160,12 @@ def download(url, key, fetch=http_get):
     max_age = float(os.environ.get('MZ_PDF_MAX_AGE_HOURS', 144)) * 3600   # be polite: re-download a prospectus at most every 6 days
     if os.path.exists(path) and os.path.exists(meta) and C.read_text(meta) == url and time.time() - os.path.getmtime(path) < max_age:
         return path, sha256_file(path), os.path.getsize(path)
-    body, _ = fetch(url)
-    idx = body[:16].find(b'%PDF')
+    body, ctype = fetch(url)
+    idx = body[:1024].find(b'%PDF')
     if idx == -1:
-        raise ValueError('not a PDF')
+        if _CHALLENGE.search(body[:20000]):
+            raise ValueError('the site showed a bot-check page instead of the PDF; open %s in a browser, save the PDF and add it to inbox/prospectus/ (see inbox/README.md)' % url)
+        raise ValueError('not a PDF (the server sent %s)' % (str(ctype or 'unknown type').split(';')[0][:40]))
     if idx > 0:
         body = body[idx:]
     if len(body) > 140 * 1024 * 1024:
