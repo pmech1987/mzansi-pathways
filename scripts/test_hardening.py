@@ -193,6 +193,7 @@ class PushScriptTests(unittest.TestCase):
 
     def push(self, *paths, env=None, msg='test'):
         e = dict(os.environ, **(env or {}))
+        e.pop('GITHUB_STEP_SUMMARY', None)   # a throwaway test repo must never write 'Published by the gate' into the real run summary
         return subprocess.run(['bash', os.path.join(self.work, 'scripts', 'push_data.sh'), msg] + list(paths or ['data']), cwd=self.work, capture_output=True, text=True, env=e)
 
     def write(self, rel, obj):

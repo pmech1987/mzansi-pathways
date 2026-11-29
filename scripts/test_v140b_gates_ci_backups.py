@@ -44,7 +44,8 @@ class Gate(unittest.TestCase):
         return subprocess.run(['git', '--git-dir', self.remote, 'rev-parse', 'main'], capture_output=True, text=True).stdout.strip()
 
     def push(self, *paths):
-        return subprocess.run(['bash', os.path.join(self.work, 'scripts', 'push_data.sh'), 'test'] + list(paths or ['data']), cwd=self.work, capture_output=True, text=True)
+        env = {k: v for k, v in os.environ.items() if k != 'GITHUB_STEP_SUMMARY'}   # keep test publishes out of the real run summary
+        return subprocess.run(['bash', os.path.join(self.work, 'scripts', 'push_data.sh'), 'test'] + list(paths or ['data']), cwd=self.work, capture_output=True, text=True, env=env)
 
     def put(self, rel, txt):
         p = os.path.join(self.work, rel); os.makedirs(os.path.dirname(p), exist_ok=True); open(p, 'w').write(txt)

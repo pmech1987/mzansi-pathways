@@ -69,11 +69,5 @@
     "northern cape",
     "hybrid"
   ],
-  "leverBoards": [
-    {
-      "slug": "offerzen",
-      "employer": "OfferZen",
-      "defaultProvince": "Western Cape"
-    }
-  ]
+  "leverBoards": []
 }

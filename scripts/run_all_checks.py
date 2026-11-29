@@ -68,7 +68,8 @@ STEPS = [('data files are valid and safe', ['scripts/validate_data.py']),
          ('v161c learner feedback loop, journey snooze, TLS intermediate repair, bot-check & hand-downloaded PDFs', ['scripts/test_v161c_learning_loop_and_fetch_repairs.py']),
          ('v162 careers open, real SA job search, Adzuna jobs, tidy Settings, scan never hangs', ['scripts/test_v162_careers_jobs_settings_scan.py']),
          ('v163 logo A (Sunrise path), cache-busted icons & live-site share card', ['scripts/test_v163_logo_a_and_share.py']),
-         ('v164 workflows install PDF/OCR tools & tolerant AI JSON parser', ['scripts/test_v164_ci_tools_and_ai_json.py'])]
+         ('v164 workflows install PDF/OCR tools & tolerant AI JSON parser', ['scripts/test_v164_ci_tools_and_ai_json.py']),
+         ('v165 clean run summary (no fake test publishes) & dead job board removed', ['scripts/test_v165_clean_summary_and_dead_board.py'])]
 
 
 def main():
