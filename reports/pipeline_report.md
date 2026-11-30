@@ -1,17 +1,15 @@
-# Prospectus pipeline report 2026-11-29
+# Prospectus pipeline report 2026-11-30
 
-16 document(s): 1 auto-verified, 5 pending review, 9 rejected
+18 document(s): 1 auto-verified, 5 pending review, 10 rejected
 
 ## Not processed
 - wits 2027: no prospectus PDF found on https://www.wits.ac.za/
 - su 2027: no prospectus PDF found on https://www.sun.ac.za/
-- univen 2027: could not fetch (<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1011)>)
 - uj 2027: no prospectus PDF found on https://www.uj.ac.za/
 - wsu 2027: could not fetch (HTTP Error 404: Not Found)
 - unizulu 2027: no prospectus PDF found on https://www.unizulu.ac.za/
 - ump 2027: no prospectus PDF found on https://www.ump.ac.za/
 - spu 2027: no prospectus PDF found on https://www.spu.ac.za/
-- cput 2027: no prospectus PDF found on https://www.cput.ac.za/
 - cut 2027: no prospectus PDF found on https://www.cut.ac.za/
 
 ## Documents read
@@ -23,11 +21,13 @@
 - ru 2027: 24 page(s) read; 0 next-step statement(s) quoted for Higher Certificates
 - ufh 2027: 158 page(s) read; 0 next-step statement(s) quoted for Higher Certificates
 - ul 2027: 2 page(s) read; 0 next-step statement(s) quoted for Higher Certificates
+- univen 2027: 28 page(s) read; 0 next-step statement(s) quoted for Higher Certificates
 - uwc 2027: 12 page(s) read; 0 next-step statement(s) quoted for Higher Certificates
 - unisa 2027: 12 page(s) read; 0 next-step statement(s) quoted for Higher Certificates
 - nmu 2027: 2 page(s) read; 0 next-step statement(s) quoted for Higher Certificates
 - smu 2027: 103 page(s) read; 0 next-step statement(s) quoted for Higher Certificates
 - tut 2027: 20 page(s) read; 0 next-step statement(s) quoted for Higher Certificates
+- cput 2027: 16 page(s) read; 0 next-step statement(s) quoted for Higher Certificates
 - dut 2027: 175 page(s) read; 0 next-step statement(s) quoted for Higher Certificates
 - vut 2027: 2 page(s) read; 0 next-step statement(s) quoted for Higher Certificates
 - mut 2027: 32 page(s) read; 0 next-step statement(s) quoted for Higher Certificates
@@ -49,4 +49,5 @@ auto_verified ukzn 2027 p.119  BA (Philosophy, Politics and Law)
 rejected      ukzn 2027 p.129  Bachelor of Business Administration                  Degree   no_conflict_in_document, second_engine_agrees, second_extractor_agrees, seen_in_repeat_runs
 pending_review ukzn 2027 p.130  Bachelor of Commerce in Accounting  second_extractor_agrees
 rejected      ukzn 2027 p.130  Bachelor of Business Science                    statistical   no_conflict_in_document, second_engine_agrees, second_extractor_agrees, seen_in_repeat_runs
+rejected      univen 2027 p.19   Bachelor of Arts in Criminal  numbers_in_evidence, second_engine_agrees, second_extractor_agrees, seen_in_repeat_runs
 ```
