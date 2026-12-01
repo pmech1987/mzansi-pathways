@@ -6,9 +6,9 @@
   "institutionsTracked": 1,
   "totalRows": 6,
   "autoExtracted": 6,
-  "aiChecked": 5,
+  "aiChecked": 6,
   "aiRulesAgree": 1,
-  "overallAgreeRate": 0.2,
+  "overallAgreeRate": 0.167,
   "institutionsNeedingPromptTuning": [
    "ukzn"
   ]
@@ -19,9 +19,9 @@
    "totalRows": 6,
    "humanVerified": 0,
    "autoExtracted": 6,
-   "aiChecked": 5,
+   "aiChecked": 6,
    "aiRulesAgree": 1,
-   "aiRulesAgreeRate": 0.2,
+   "aiRulesAgreeRate": 0.167,
    "needsPromptTuning": true
   }
  ]
