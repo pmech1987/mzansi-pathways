@@ -1,4 +1,4 @@
-# Prospectus pipeline report 2026-12-03
+# Prospectus pipeline report 2026-12-04
 
 18 document(s): 1 auto-verified, 5 pending review, 10 rejected
 
@@ -6,7 +6,7 @@
 - wits 2027: no prospectus PDF found on https://www.wits.ac.za/
 - su 2027: no prospectus PDF found on https://www.sun.ac.za/
 - uj 2027: no prospectus PDF found on https://www.uj.ac.za/
-- wsu 2027: could not fetch (HTTP Error 404: Not Found)
+- wsu 2027: no prospectus PDF found on https://www.wsu.ac.za/
 - unizulu 2027: no prospectus PDF found on https://www.unizulu.ac.za/
 - ump 2027: no prospectus PDF found on https://www.ump.ac.za/
 - spu 2027: no prospectus PDF found on https://www.spu.ac.za/

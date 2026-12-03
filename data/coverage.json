@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-12-03",
+ "generatedAt": "2026-12-04",
  "institutions": [
   {
    "id": "tvet_boland",
@@ -953,8 +953,8 @@
    "prospectusConfigured": false,
    "intakeYear": 2027,
    "closes": null,
-   "why": "The prospectus link on their website no longer works.",
-   "fix": "site"
+   "why": "No readable 2027 prospectus PDF on their website yet (it may be a web page or flipbook).",
+   "fix": "manual"
   },
   {
    "id": "cput",
