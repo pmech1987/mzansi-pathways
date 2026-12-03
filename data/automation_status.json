@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "auditedDateSAST": "2026-12-02",
+ "auditedDateSAST": "2026-12-03",
  "eventsChecked": 6,
  "openCount": 3,
  "closedCount": 3,
@@ -9,37 +9,37 @@
    "id": "nsc_final_exam_2026",
    "date": "2026-11-26",
    "status": "CLOSED",
-   "daysLeft": -6
+   "daysLeft": -7
   },
   {
    "id": "ump_2027_closing",
    "date": "2026-11-30",
    "status": "CLOSED",
-   "daysLeft": -2
+   "daysLeft": -3
   },
   {
    "id": "nsfas_2027_closed",
    "date": "2026-10-31",
    "status": "CLOSED",
-   "daysLeft": -32
+   "daysLeft": -33
   },
   {
    "id": "nsc_results_2027",
    "date": "2027-01-12",
    "status": "OPEN",
-   "daysLeft": 41
+   "daysLeft": 40
   },
   {
    "id": "nsc_remark_closing_2027",
    "date": "2027-01-25",
    "status": "OPEN",
-   "daysLeft": 54
+   "daysLeft": 53
   },
   {
    "id": "nsc_may_june_2027_reg",
    "date": "2027-02-05",
    "status": "OPEN",
-   "daysLeft": 65
+   "daysLeft": 64
   }
  ],
  "eventsNeedingRecheck": [],
