@@ -182,6 +182,16 @@
    "rounds": 1,
    "fixedBy": {},
    "ocrPages": 0
+  },
+  "unizulu_2027": {
+   "url": "https://www.unizulu.ac.za/wp-content/uploads/2026/01/FSAE-Undergraduate-Handbook-2026.cleaned.pdf",
+   "sha256": "d3ea11ac3ea9f8b130f1e0551f4d7558a3d18cfb5dab089efb88a2594084c8a2",
+   "checkedAt": "2026-12-04",
+   "pages": 460,
+   "rowsFound": 0,
+   "rounds": 1,
+   "fixedBy": {},
+   "ocrPages": 0
   }
  },
  "rows": {
