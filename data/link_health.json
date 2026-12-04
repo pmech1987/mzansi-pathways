@@ -1,0 +1,422 @@
+{
+ "schemaVersion": 1,
+ "checkedAt": "2026-12-04",
+ "summary": {
+  "total": 43,
+  "ok": 29,
+  "moved": 1,
+  "suspect": 8,
+  "unknown": 5
+ },
+ "links": {
+  "https://essa.labour.gov.za/EssaOnline/WebBeans/": {
+   "failStreak": 0,
+   "status": "ok",
+   "http": 200,
+   "since": "2026-12-04",
+   "usedBy": [
+    "portal:essa_online"
+   ]
+  },
+  "https://saa.ukzn.ac.za/wp-content/uploads/2026/08/Undergrad-2027-Final.pdf": {
+   "failStreak": 0,
+   "status": "ok",
+   "http": 200,
+   "since": "2026-12-04",
+   "usedBy": [
+    "programme:ukzn_ba_philosophy_politics_and_law_2027",
+    "programme:ukzn_ba_in_music_foundation_for_more_information_2027",
+    "programme:ukzn_bachelor_of_audiology_and_treatment_of_spee_2027",
+    "programme:ukzn_bachelor_of_commerce_in_accounting_2027",
+    "programme:ukzn_bachelor_of_nursing_2027"
+   ]
+  },
+  "https://sayouth.mobi/": {
+   "failStreak": 0,
+   "status": "moved",
+   "http": 200,
+   "finalUrl": "https://auth.sayouth.mobi/connect/authorize?client_id=4F4133BA-117B-4E4E-932C-CAE6F58E944A&redirect_uri=https%3A%2F%2Fsayouth.mobi%2Fsignin-persistent&response_type=code&scope=openid%20profile&code_challenge=HuPmic6hBDug2M9xy4ttenb-Pj5PPUpk1StoELxSt6o&code_challenge_method=S256&response_mode=form_post&nonce=639319641139243649.MmVjMDAxYmItNDM1Mi00YWRkLWJlNmYtM2MzOTFiNDY0NjhkM2YxMGMwMzYtM2IxMC00ZDZmLTg4MDAtOTBiMmNmZjhjYjcz&txnID=8b08e6e2-2a74-4f22-807d-84473d83c2d4&prompt=none&state=CfDJ8NsY_HYZmIZFi77ptN4MDj9ldCW_rBBCc9XImuwvBJ1-B_AYDwwsc-7gIjcaCyRduVWSRiYgXCn1HONbZLQv_RHyIbL0Kf8okrdeFcYUV9fZs2pGh8jSUBumiFg_iuytInEYYizP_j4JDVUP3q4NHNZz3Bq8j5mclUjVaLZ659Xn9bWVJZ2XkncgPjMWeFx4tcXxV8qEPiy6VQKrIMDBsS8g3DCoyed_S14Jhk2dMwd1Kv8EsTRBQ4HydXgpZBR810AaxzPwOWLwKVNs_YkmiwEgypvG-vQmqiqXUpBnmsEpReZ6yfBCq4DUXEtNrV_PjHqmV5Vj8rLsp5aOR1ceJR70WrVgPVYx-Jcr6poXSa85T_bENjy4GSjzqS0EE80-VQ&x-client-SKU=ID_NET10_0&x-client-ver=8.19.1.0",
+   "since": "2026-12-04",
+   "usedBy": [
+    "portal:sayouth_portal",
+    "extended:policyUpdates2026:supportLines:url"
+   ]
+  },
+  "https://www.bizportal.gov.za/": {
+   "failStreak": 0,
+   "status": "ok",
+   "http": 200,
+   "since": "2026-12-04",
+   "usedBy": [
+    "portal:cipc_bizportal"
+   ]
+  },
+  "https://www.careerhelp.org.za/": {
+   "failStreak": 0,
+   "status": "ok",
+   "http": 200,
+   "since": "2026-12-04",
+   "usedBy": [
+    "bursary:employer_bursaries"
+   ]
+  },
+  "https://www.cput.ac.za/": {
+   "failStreak": 1,
+   "status": "suspect",
+   "http": null,
+   "error": "SSLCertVerificationError",
+   "since": "2026-12-04",
+   "usedBy": [
+    "institution:cput"
+   ]
+  },
+  "https://www.cut.ac.za/": {
+   "failStreak": 0,
+   "status": "ok",
+   "http": 200,
+   "since": "2026-12-04",
+   "usedBy": [
+    "institution:cut"
+   ]
+  },
+  "https://www.dhet.gov.za/": {
+   "failStreak": 0,
+   "status": "ok",
+   "http": 200,
+   "since": "2026-12-04",
+   "usedBy": [
+    "bursary:seta_learnerships",
+    "portal:dhet_register"
+   ]
+  },
+  "https://www.dod.mil.za/": {
+   "failStreak": 1,
+   "status": "suspect",
+   "http": null,
+   "error": "TimeoutError",
+   "since": "2026-12-04",
+   "usedBy": [
+    "extended:uniformedServices:officialUrl"
+   ]
+  },
+  "https://www.dut.ac.za/": {
+   "failStreak": 0,
+   "status": "ok",
+   "http": 200,
+   "since": "2026-12-04",
+   "usedBy": [
+    "institution:dut"
+   ]
+  },
+  "https://www.education.gov.za/": {
+   "failStreak": 0,
+   "status": "ok",
+   "http": 200,
+   "since": "2026-12-04",
+   "usedBy": [
+    "event:nsc_final_exam_2026",
+    "event:nsc_results_2027",
+    "event:nsc_remark_closing_2027",
+    "event:nsc_may_june_2027_reg"
+   ]
+  },
+  "https://www.eservices.gov.za/": {
+   "failStreak": 1,
+   "status": "suspect",
+   "http": null,
+   "error": "SSLCertVerificationError",
+   "since": "2026-12-04",
+   "usedBy": [
+    "bursary:funza_lushaka"
+   ]
+  },
+  "https://www.gov.za/about-government/government-jobs": {
+   "failStreak": 0,
+   "status": "ok",
+   "http": 200,
+   "since": "2026-12-04",
+   "usedBy": [
+    "portal:dpsa_gov_jobs"
+   ]
+  },
+  "https://www.labour.gov.za/DocumentCenter/Pages/Private-Employment-Agencies-(PEA)-and-Temporary-Employment-Services-(TES).aspx": {
+   "failStreak": 0,
+   "status": "ok",
+   "http": 200,
+   "since": "2026-12-04",
+   "usedBy": [
+    "portal:del_pea_tes"
+   ]
+  },
+  "https://www.labour.gov.za/vacancies": {
+   "failStreak": 0,
+   "status": "ok",
+   "http": 200,
+   "since": "2026-12-04",
+   "usedBy": [
+    "portal:del_vacancies"
+   ]
+  },
+  "https://www.mandela.ac.za/": {
+   "failStreak": 0,
+   "status": "ok",
+   "http": 200,
+   "since": "2026-12-04",
+   "usedBy": [
+    "institution:nmu"
+   ]
+  },
+  "https://www.mut.ac.za/": {
+   "failStreak": 0,
+   "status": "ok",
+   "http": 200,
+   "since": "2026-12-04",
+   "usedBy": [
+    "institution:mut"
+   ]
+  },
+  "https://www.nsfas.org.za/": {
+   "failStreak": 1,
+   "status": "suspect",
+   "http": null,
+   "error": "SSLCertVerificationError",
+   "since": "2026-12-04",
+   "usedBy": [
+    "event:nsfas_2027_closed",
+    "bursary:nsfas",
+    "portal:nsfas_portal",
+    "extended:policyUpdates2026:supportLines:url"
+   ]
+  },
+  "https://www.nwu.ac.za/": {
+   "failStreak": 0,
+   "status": "ok",
+   "http": 200,
+   "since": "2026-12-04",
+   "usedBy": [
+    "institution:nwu"
+   ]
+  },
+  "https://www.nyda.gov.za/": {
+   "failStreak": 1,
+   "status": "suspect",
+   "http": null,
+   "error": "SSLCertVerificationError",
+   "since": "2026-12-04",
+   "usedBy": [
+    "extended:policyUpdates2026:supportLines:url"
+   ]
+  },
+  "https://www.ru.ac.za/": {
+   "failStreak": 0,
+   "status": "ok",
+   "http": 200,
+   "since": "2026-12-04",
+   "usedBy": [
+    "institution:ru"
+   ]
+  },
+  "https://www.sanc.co.za/": {
+   "failStreak": 0,
+   "status": "unknown",
+   "http": 403,
+   "since": "2026-12-04",
+   "usedBy": [
+    "extended:publicNursingColleges:verifyUrl"
+   ]
+  },
+  "https://www.saps.gov.za/": {
+   "failStreak": 1,
+   "status": "suspect",
+   "http": null,
+   "error": "SSLCertVerificationError",
+   "since": "2026-12-04",
+   "usedBy": [
+    "extended:uniformedServices:officialUrl"
+   ]
+  },
+  "https://www.smu.ac.za/": {
+   "failStreak": 0,
+   "status": "ok",
+   "http": 200,
+   "since": "2026-12-04",
+   "usedBy": [
+    "institution:smu"
+   ]
+  },
+  "https://www.spu.ac.za/": {
+   "failStreak": 0,
+   "status": "ok",
+   "http": 200,
+   "since": "2026-12-04",
+   "usedBy": [
+    "institution:spu"
+   ]
+  },
+  "https://www.sun.ac.za/": {
+   "failStreak": 0,
+   "status": "unknown",
+   "http": 403,
+   "since": "2026-12-04",
+   "usedBy": [
+    "institution:su"
+   ]
+  },
+  "https://www.tut.ac.za/": {
+   "failStreak": 0,
+   "status": "ok",
+   "http": 200,
+   "since": "2026-12-04",
+   "usedBy": [
+    "institution:tut"
+   ]
+  },
+  "https://www.uct.ac.za/": {
+   "failStreak": 0,
+   "status": "ok",
+   "http": 200,
+   "since": "2026-12-04",
+   "usedBy": [
+    "institution:uct"
+   ]
+  },
+  "https://www.ufh.ac.za/": {
+   "failStreak": 0,
+   "status": "ok",
+   "http": 200,
+   "since": "2026-12-04",
+   "usedBy": [
+    "institution:ufh"
+   ]
+  },
+  "https://www.ufs.ac.za/": {
+   "failStreak": 0,
+   "status": "ok",
+   "http": 200,
+   "since": "2026-12-04",
+   "usedBy": [
+    "institution:ufs"
+   ]
+  },
+  "https://www.uj.ac.za/": {
+   "failStreak": 0,
+   "status": "unknown",
+   "http": 403,
+   "since": "2026-12-04",
+   "usedBy": [
+    "institution:uj"
+   ]
+  },
+  "https://www.ukzn.ac.za/": {
+   "failStreak": 0,
+   "status": "ok",
+   "http": 200,
+   "since": "2026-12-04",
+   "usedBy": [
+    "institution:ukzn"
+   ]
+  },
+  "https://www.ul.ac.za/": {
+   "failStreak": 0,
+   "status": "ok",
+   "http": 200,
+   "since": "2026-12-04",
+   "usedBy": [
+    "institution:ul"
+   ]
+  },
+  "https://www.ump.ac.za/": {
+   "failStreak": 0,
+   "status": "ok",
+   "http": 200,
+   "since": "2026-12-04",
+   "usedBy": [
+    "institution:ump",
+    "event:ump_2027_closing"
+   ]
+  },
+  "https://www.unisa.ac.za/": {
+   "failStreak": 0,
+   "status": "ok",
+   "http": 200,
+   "since": "2026-12-04",
+   "usedBy": [
+    "institution:unisa"
+   ]
+  },
+  "https://www.univen.ac.za/": {
+   "failStreak": 1,
+   "status": "suspect",
+   "http": null,
+   "error": "SSLCertVerificationError",
+   "since": "2026-12-04",
+   "usedBy": [
+    "institution:univen"
+   ]
+  },
+  "https://www.unizulu.ac.za/": {
+   "failStreak": 1,
+   "status": "suspect",
+   "http": null,
+   "error": "SSLCertVerificationError",
+   "since": "2026-12-04",
+   "usedBy": [
+    "institution:unizulu"
+   ]
+  },
+  "https://www.up.ac.za/": {
+   "failStreak": 0,
+   "status": "unknown",
+   "http": 403,
+   "since": "2026-12-04",
+   "usedBy": [
+    "institution:up"
+   ]
+  },
+  "https://www.usaf.ac.za/": {
+   "failStreak": 0,
+   "status": "ok",
+   "http": 200,
+   "since": "2026-12-04",
+   "usedBy": [
+    "bursary:university_funds"
+   ]
+  },
+  "https://www.uwc.ac.za/": {
+   "failStreak": 0,
+   "status": "unknown",
+   "http": 403,
+   "since": "2026-12-04",
+   "usedBy": [
+    "institution:uwc"
+   ]
+  },
+  "https://www.vut.ac.za/": {
+   "failStreak": 0,
+   "status": "ok",
+   "http": 200,
+   "since": "2026-12-04",
+   "usedBy": [
+    "institution:vut"
+   ]
+  },
+  "https://www.wits.ac.za/": {
+   "failStreak": 0,
+   "status": "ok",
+   "http": 200,
+   "since": "2026-12-04",
+   "usedBy": [
+    "institution:wits"
+   ]
+  },
+  "https://www.wsu.ac.za/": {
+   "failStreak": 0,
+   "status": "ok",
+   "http": 200,
+   "since": "2026-12-04",
+   "usedBy": [
+    "institution:wsu"
+   ]
+  }
+ }
+}
