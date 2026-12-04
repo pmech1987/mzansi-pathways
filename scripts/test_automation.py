@@ -264,6 +264,7 @@ class DigestTests(Base):
         d = C.load(C.path('institutions.json'))
         d['institutions'] = [i for i in d['institutions'] if i['id'] == 'up']
         C.save(C.path('institutions.json'), d)
+        if os.path.exists(C.path('link_health.json')): os.remove(C.path('link_health.json'))
         row = {'id': 'up_bsc_cs', 'institutionId': 'up', 'intakeYear': '2027', 'name': 'BSc Computer Science', 'route': 'University', 'nqf': '7', 'minAps': '30',
                'requiresSelection': 'no', 'subjectRequirements': 'English>=50; Mathematics>=60', 'closes': '2027-06-30', 'funding': 'NSFAS', 'officialUrl': 'https://www.up.ac.za/',
                'sourceDoc': 'UP Prospectus 2027', 'sourcePage': 'p. 41', 'lastVerifiedAt': '2026-11-20', 'verificationStatus': 'pending_review'}
