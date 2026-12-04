@@ -760,9 +760,7 @@
    "verifiedCourses": 0,
    "prospectusConfigured": false,
    "intakeYear": 2027,
-   "closes": null,
-   "why": "No readable 2027 prospectus PDF on their website yet (it may be a web page or flipbook).",
-   "fix": "manual"
+   "closes": null
   },
   {
    "id": "su",
@@ -774,9 +772,7 @@
    "verifiedCourses": 0,
    "prospectusConfigured": false,
    "intakeYear": 2027,
-   "closes": "2026-07-31",
-   "why": "No readable 2027 prospectus PDF on their website yet (it may be a web page or flipbook).",
-   "fix": "manual"
+   "closes": "2026-07-31"
   },
   {
    "id": "uct",
@@ -812,9 +808,7 @@
    "verifiedCourses": 0,
    "prospectusConfigured": false,
    "intakeYear": 2027,
-   "closes": null,
-   "why": "No readable 2027 prospectus PDF on their website yet (it may be a web page or flipbook).",
-   "fix": "manual"
+   "closes": null
   },
   {
    "id": "ukzn",
@@ -850,9 +844,7 @@
    "verifiedCourses": 0,
    "prospectusConfigured": false,
    "intakeYear": 2027,
-   "closes": "2026-11-30",
-   "why": "No readable 2027 prospectus PDF on their website yet (it may be a web page or flipbook).",
-   "fix": "manual"
+   "closes": "2026-11-30"
   },
   {
    "id": "up",
@@ -900,9 +892,7 @@
    "verifiedCourses": 0,
    "prospectusConfigured": false,
    "intakeYear": 2027,
-   "closes": null,
-   "why": "No readable 2027 prospectus PDF on their website yet (it may be a web page or flipbook).",
-   "fix": "manual"
+   "closes": null
   },
   {
    "id": "ufs",
@@ -938,9 +928,7 @@
    "verifiedCourses": 0,
    "prospectusConfigured": false,
    "intakeYear": 2027,
-   "closes": "2026-09-30",
-   "why": "No readable 2027 prospectus PDF on their website yet (it may be a web page or flipbook).",
-   "fix": "manual"
+   "closes": "2026-09-30"
   },
   {
    "id": "wsu",
@@ -952,9 +940,7 @@
    "verifiedCourses": 0,
    "prospectusConfigured": false,
    "intakeYear": 2027,
-   "closes": null,
-   "why": "No readable 2027 prospectus PDF on their website yet (it may be a web page or flipbook).",
-   "fix": "manual"
+   "closes": null
   },
   {
    "id": "cput",
@@ -978,9 +964,7 @@
    "verifiedCourses": 0,
    "prospectusConfigured": false,
    "intakeYear": 2027,
-   "closes": null,
-   "why": "No readable 2027 prospectus PDF on their website yet (it may be a web page or flipbook).",
-   "fix": "manual"
+   "closes": null
   },
   {
    "id": "dut",
