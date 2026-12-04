@@ -1,7 +1,7 @@
 # Python tools used by the pipeline, tests and brand script. Ranges, not pins, so Dependabot can propose safe upgrades.
 # The site itself needs none of these: it is plain HTML, CSS and JS with no build step.
 pypdf>=5,<7
-reportlab>=4,<5
+reportlab>=5.1.2,<6
 Pillow>=10,<13
 PyYAML>=6,<7
 fonttools>=4.50,<5
