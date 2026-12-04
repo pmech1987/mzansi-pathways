@@ -62,7 +62,10 @@ def learn():
             hints['institutions'][iid] = {'strategyOrder': sorted(range(len(R.STRATEGIES)), key=lambda i: (-c[i], i)), 'basedOnFixes': sum(c.values()), 'updatedAt': C.today().isoformat()}
     C.save(C.path('extraction_hints.json'), hints); out['hinted'] = len(hints['institutions'])
 
-    stats = {'generatedAt': C.today().isoformat(), 'byReadMethod': {}, 'byInstitution': {}, 'hotspots': []}
+    existing_stats = _load('extraction_stats.json', {})
+    stats = dict(existing_stats) if isinstance(existing_stats, dict) else {}
+    stats.setdefault('schemaVersion', 1)
+    stats.update({'generatedAt': C.today().isoformat(), 'byReadMethod': {}, 'byInstitution': {}, 'hotspots': []})
     for k, v in agree.get('stats', {}).items():
         tot = v.get('agree', 0) + v.get('conflict', 0)
         entry = dict(v, agreeRate=round(v.get('agree', 0) / tot, 3) if tot else None)
