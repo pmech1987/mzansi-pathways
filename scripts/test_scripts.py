@@ -160,7 +160,8 @@ class JobsTests(Base):
         self.assertFalse(any('registration fee' in t for t in titles) or 'Spam' in titles)
         self.assertIn('Old Luno role', titles)  # unreachable board keeps its previous rows
         self.assertIn('dpsa_circular', out['bySourceType'])  # hand-kept rows survive
-        self.assertEqual(out['jobs'][-1]['province'] in ('Western Cape', ''), True)
+        be = [j for j in out['jobs'] if j.get('title') == 'Backend Engineer']
+        self.assertTrue(be and all(j['province'] in ('Western Cape', '') for j in be))
 
     def test_nothing_reachable_leaves_file_untouched(self):
         raw = open(C.path('open_jobs_live.json'), 'rb').read()
