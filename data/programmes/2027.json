@@ -16,7 +16,7 @@
    "funding": [],
    "officialUrl": "https://saa.ukzn.ac.za/wp-content/uploads/2026/08/Undergrad-2027-Final.pdf#page=119",
    "sourceDoc": "UKZN Prospectus 2027",
-   "lastVerifiedAt": "2026-12-04",
+   "lastVerifiedAt": "2026-12-05",
    "verificationStatus": "auto_verified",
    "sourcePage": "p. 119",
    "autoChecks": [
@@ -93,7 +93,7 @@
     {
      "type": "seen_in_repeat_runs",
      "ok": true,
-     "detail": "seen 7 of 2 needed runs"
+     "detail": "seen 8 of 2 needed runs"
     }
    ],
    "evidenceSha": "255f87a72aac6ca8",
@@ -113,7 +113,7 @@
    "funding": [],
    "officialUrl": "https://saa.ukzn.ac.za/wp-content/uploads/2026/08/Undergrad-2027-Final.pdf#page=39",
    "sourceDoc": "UKZN Prospectus 2027",
-   "lastVerifiedAt": "2026-12-04",
+   "lastVerifiedAt": "2026-12-05",
    "verificationStatus": "pending_review",
    "sourcePage": "p. 39",
    "autoChecks": [
@@ -190,7 +190,7 @@
     {
      "type": "seen_in_repeat_runs",
      "ok": true,
-     "detail": "seen 7 of 2 needed runs"
+     "detail": "seen 8 of 2 needed runs"
     }
    ],
    "evidenceSha": "17797340241b6785",
@@ -210,7 +210,7 @@
    "funding": [],
    "officialUrl": "https://saa.ukzn.ac.za/wp-content/uploads/2026/08/Undergrad-2027-Final.pdf#page=106",
    "sourceDoc": "UKZN Prospectus 2027",
-   "lastVerifiedAt": "2026-12-04",
+   "lastVerifiedAt": "2026-12-05",
    "verificationStatus": "pending_review",
    "sourcePage": "p. 106",
    "autoChecks": [
@@ -287,7 +287,7 @@
     {
      "type": "seen_in_repeat_runs",
      "ok": true,
-     "detail": "seen 7 of 2 needed runs"
+     "detail": "seen 8 of 2 needed runs"
     }
    ],
    "evidenceSha": "ff12979b2485dab6",
@@ -314,7 +314,7 @@
    "funding": [],
    "officialUrl": "https://saa.ukzn.ac.za/wp-content/uploads/2026/08/Undergrad-2027-Final.pdf#page=130",
    "sourceDoc": "UKZN Prospectus 2027",
-   "lastVerifiedAt": "2026-12-04",
+   "lastVerifiedAt": "2026-12-05",
    "verificationStatus": "pending_review",
    "sourcePage": "p. 130",
    "autoChecks": [
@@ -391,7 +391,7 @@
     {
      "type": "seen_in_repeat_runs",
      "ok": true,
-     "detail": "seen 7 of 2 needed runs"
+     "detail": "seen 8 of 2 needed runs"
     }
    ],
    "evidenceSha": "9e1c450aabdc9d0b",
@@ -411,7 +411,7 @@
    "funding": [],
    "officialUrl": "https://saa.ukzn.ac.za/wp-content/uploads/2026/08/Undergrad-2027-Final.pdf#page=102",
    "sourceDoc": "UKZN Prospectus 2027",
-   "lastVerifiedAt": "2026-12-04",
+   "lastVerifiedAt": "2026-12-05",
    "verificationStatus": "pending_review",
    "closes": "2026-09-30",
    "sourcePage": "p. 102",
@@ -489,7 +489,7 @@
     {
      "type": "seen_in_repeat_runs",
      "ok": true,
-     "detail": "seen 7 of 2 needed runs"
+     "detail": "seen 8 of 2 needed runs"
     }
    ],
    "evidenceSha": "83873f0dc7b69bc7",
@@ -516,7 +516,7 @@
    "funding": [],
    "officialUrl": "https://saa.ukzn.ac.za/wp-content/uploads/2026/08/Undergrad-2027-Final.pdf#page=110",
    "sourceDoc": "UKZN Prospectus 2027",
-   "lastVerifiedAt": "2026-12-04",
+   "lastVerifiedAt": "2026-12-05",
    "verificationStatus": "pending_review",
    "closes": "2026-09-30",
    "sourcePage": "p. 110",
@@ -594,7 +594,7 @@
     {
      "type": "seen_in_repeat_runs",
      "ok": true,
-     "detail": "seen 7 of 2 needed runs"
+     "detail": "seen 8 of 2 needed runs"
     }
    ],
    "evidenceSha": "1bcf885cbaeee744",
