@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-12-05",
+ "generatedAt": "2026-12-06",
  "institutions": [
   {
    "id": "tvet_boland",
@@ -760,7 +760,9 @@
    "verifiedCourses": 0,
    "prospectusConfigured": false,
    "intakeYear": 2027,
-   "closes": null
+   "closes": null,
+   "why": "No readable 2027 prospectus PDF on their website yet (it may be a web page or flipbook).",
+   "fix": "manual"
   },
   {
    "id": "su",
@@ -772,7 +774,9 @@
    "verifiedCourses": 0,
    "prospectusConfigured": false,
    "intakeYear": 2027,
-   "closes": "2026-07-31"
+   "closes": "2026-07-31",
+   "why": "No readable 2027 prospectus PDF on their website yet (it may be a web page or flipbook).",
+   "fix": "manual"
   },
   {
    "id": "uct",
@@ -796,7 +800,9 @@
    "verifiedCourses": 0,
    "prospectusConfigured": false,
    "intakeYear": 2027,
-   "closes": null
+   "closes": null,
+   "why": "No readable 2027 prospectus PDF on their website yet (it may be a web page or flipbook).",
+   "fix": "manual"
   },
   {
    "id": "uj",
@@ -808,7 +814,9 @@
    "verifiedCourses": 0,
    "prospectusConfigured": false,
    "intakeYear": 2027,
-   "closes": null
+   "closes": null,
+   "why": "No readable 2027 prospectus PDF on their website yet (it may be a web page or flipbook).",
+   "fix": "manual"
   },
   {
    "id": "ukzn",
@@ -844,7 +852,9 @@
    "verifiedCourses": 0,
    "prospectusConfigured": false,
    "intakeYear": 2027,
-   "closes": "2026-11-30"
+   "closes": "2026-11-30",
+   "why": "No readable 2027 prospectus PDF on their website yet (it may be a web page or flipbook).",
+   "fix": "manual"
   },
   {
    "id": "up",
@@ -928,7 +938,9 @@
    "verifiedCourses": 0,
    "prospectusConfigured": false,
    "intakeYear": 2027,
-   "closes": "2026-09-30"
+   "closes": "2026-09-30",
+   "why": "No readable 2027 prospectus PDF on their website yet (it may be a web page or flipbook).",
+   "fix": "manual"
   },
   {
    "id": "wsu",
@@ -940,7 +952,9 @@
    "verifiedCourses": 0,
    "prospectusConfigured": false,
    "intakeYear": 2027,
-   "closes": null
+   "closes": null,
+   "why": "The prospectus link on their website no longer works.",
+   "fix": "site"
   },
   {
    "id": "cput",
@@ -964,7 +978,9 @@
    "verifiedCourses": 0,
    "prospectusConfigured": false,
    "intakeYear": 2027,
-   "closes": null
+   "closes": null,
+   "why": "No readable 2027 prospectus PDF on their website yet (it may be a web page or flipbook).",
+   "fix": "manual"
   },
   {
    "id": "dut",
