@@ -1,11 +1,10 @@
-# Prospectus pipeline report 2026-12-06
+# Prospectus pipeline report 2026-12-07
 
-18 document(s): 1 auto-verified, 5 pending review, 10 rejected
+19 document(s): 1 auto-verified, 5 pending review, 10 rejected
 
 ## Not processed
 - wits 2027: no prospectus PDF found on https://www.wits.ac.za/
 - su 2027: no prospectus PDF found on https://www.sun.ac.za/
-- ufh 2027: no prospectus PDF found on https://www.ufh.ac.za/
 - uj 2027: no prospectus PDF found on https://www.uj.ac.za/
 - wsu 2027: could not fetch (HTTP Error 404: Not Found)
 - ump 2027: no prospectus PDF found on https://www.ump.ac.za/
@@ -19,6 +18,7 @@
 - ufs 2027: 51 page(s) read; 0 next-step statement(s) quoted for Higher Certificates
 - nwu 2027: 32 page(s) read; 0 next-step statement(s) quoted for Higher Certificates
 - ru 2027: 24 page(s) read; 0 next-step statement(s) quoted for Higher Certificates
+- ufh 2027: 158 page(s) read; 0 next-step statement(s) quoted for Higher Certificates
 - ul 2027: 2 page(s) read; 0 next-step statement(s) quoted for Higher Certificates
 - univen 2027: 28 page(s) read; 0 next-step statement(s) quoted for Higher Certificates
 - uwc 2027: 12 page(s) read; 0 next-step statement(s) quoted for Higher Certificates
