@@ -1,4 +1,4 @@
-# Source comparison 2026-12-11
+# Source comparison 2026-12-12
 
 Pipeline rows vs rows people sent in. This report never changes a verification status.
 
