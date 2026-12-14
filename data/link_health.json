@@ -1,11 +1,11 @@
 {
  "schemaVersion": 1,
- "checkedAt": "2026-12-07",
+ "checkedAt": "2026-12-14",
  "summary": {
   "total": 43,
-  "ok": 28,
+  "ok": 29,
   "moved": 2,
-  "failing": 8,
+  "failing": 7,
   "unknown": 5
  },
  "links": {
@@ -35,7 +35,7 @@
    "failStreak": 0,
    "status": "moved",
    "http": 200,
-   "finalUrl": "https://auth.sayouth.mobi/connect/authorize?client_id=4F4133BA-117B-4E4E-932C-CAE6F58E944A&redirect_uri=https%3A%2F%2Fsayouth.mobi%2Fsignin-persistent&response_type=code&scope=openid%20profile&code_challenge=t4OZ5V9CMW1BzQl4G1CePZfFjt-TpiT2uEyWqtiln9M&code_challenge_method=S256&response_mode=form_post&nonce=639322505953685436.NDQ4YmNlYzUtZDhhMS00Njc5LThkOWMtYmZhOWJlYjA1ODhjYWQ2YzAwZjctNGUwNi00MTRjLWEwNWYtMmM2NjY5YmY5NmE2&txnID=b3a013fd-4623-4e95-982e-37dfec930e22&prompt=none&state=CfDJ8NsY_HYZmIZFi77ptN4MDj-CKTMnjr38ny97TbEac-YBTPcpm4ywRK-BqQ8k83IE_juZB8xPZ6cRwy6MnmfXkxsphp2BbmUvSMuhcS741bHptr1OkiL-Q3GWMuwdSQsZNZ0o7RYmiu8nuEa1QkXwbeNu4Z2YVdRNCNQu5T6KludAXIQWH691iUcX3o2jJcj9IINVt2DYHjxF00HwXDxqVNE07sl9PaliWAMLPBkT7aPl9zNbG5G2hSY7F5afPgrVQOFLjJ7hVanMLgQlfyHwWZ19e0i0nVGQnrdIb6J8uvznqDTJoSy-YtVw4AAf43O6mKGzCw1Da8ufaQ9mP2ICH41QJDo7i-MfbU1WSN0YkWEwTyoF_Qd3nNaHCBtlZbwoPQ&x-client-SKU=ID_NET10_0&x-client-ver=8.19.1.0",
+   "finalUrl": "https://auth.sayouth.mobi/connect/authorize?client_id=4F4133BA-117B-4E4E-932C-CAE6F58E944A&redirect_uri=https%3A%2F%2Fsayouth.mobi%2Fsignin-persistent&response_type=code&scope=openid%20profile&code_challenge=pPvzEl-U0Yas2vK8BzQNECD1Ud21Nmh-ot70aJimaGQ&code_challenge_method=S256&response_mode=form_post&nonce=639328761428861143.NjdkNmU5YjAtOWMyMy00MzcwLTg2NzQtNTdmYWZkYzdlNTEyN2RhMjkxM2YtYjQzNS00ZDY5LWJkNDQtMGZkMThlNjg2ZDBk&txnID=d0ffc07e-04e2-4063-be65-4e8403908037&prompt=none&state=CfDJ8NsY_HYZmIZFi77ptN4MDj_CF4aVLtCj3RN303FTiZN-zZ2cAY5DDetIcCIJAGk_QbgRUozjFtvm1t-JESna7T8EQ1KfGHkRdvGFEyAnG4StG4A_9Tp_3DojFUx8qAtGkmHx2UxWoAxU7Qa2WUu1WqgSD1e2TlVwiXsqOyCjA2wK9fK-6Uvm4djjP2kFhSUBhKWaRj8bzOmWXAThmJIn7_4kjQnp8aQ8jVdyd4ZXYDs099OwO71-VCmnRlxsvxNCKfIuBBBc8hev5AU51tCg4a_HHR1bg0jDSCcW0rUQuV-QQH-BGJx0NHNxAIR6vJpy1WOToCpvhKGfBOg4tvmQdS4DkZUwcR5IISZA0lkflrnnDHinidgSytxpmZ3F9tv7EA&x-client-SKU=ID_NET10_0&x-client-ver=8.19.1.0",
    "since": "2026-12-04",
    "usedBy": [
     "portal:sayouth_portal",
@@ -61,7 +61,7 @@
    ]
   },
   "https://www.cput.ac.za/": {
-   "failStreak": 2,
+   "failStreak": 3,
    "status": "failing",
    "http": null,
    "error": "SSLCertVerificationError",
@@ -90,7 +90,7 @@
    ]
   },
   "https://www.dod.mil.za/": {
-   "failStreak": 2,
+   "failStreak": 3,
    "status": "failing",
    "http": null,
    "error": "TimeoutError",
@@ -121,7 +121,7 @@
    ]
   },
   "https://www.eservices.gov.za/": {
-   "failStreak": 2,
+   "failStreak": 3,
    "status": "failing",
    "http": null,
    "error": "SSLCertVerificationError",
@@ -176,7 +176,7 @@
    ]
   },
   "https://www.nsfas.org.za/": {
-   "failStreak": 2,
+   "failStreak": 3,
    "status": "failing",
    "http": null,
    "error": "SSLCertVerificationError",
@@ -198,11 +198,10 @@
    ]
   },
   "https://www.nyda.gov.za/": {
-   "failStreak": 2,
-   "status": "failing",
-   "http": null,
-   "error": "SSLCertVerificationError",
-   "since": "2026-12-04",
+   "failStreak": 0,
+   "status": "ok",
+   "http": 200,
+   "since": "2026-12-14",
    "usedBy": [
     "extended:policyUpdates2026:supportLines:url"
    ]
@@ -226,7 +225,7 @@
    ]
   },
   "https://www.saps.gov.za/": {
-   "failStreak": 2,
+   "failStreak": 3,
    "status": "failing",
    "http": null,
    "error": "SSLCertVerificationError",
@@ -345,7 +344,7 @@
    ]
   },
   "https://www.univen.ac.za/": {
-   "failStreak": 2,
+   "failStreak": 3,
    "status": "failing",
    "http": null,
    "error": "SSLCertVerificationError",
@@ -355,7 +354,7 @@
    ]
   },
   "https://www.unizulu.ac.za/": {
-   "failStreak": 2,
+   "failStreak": 3,
    "status": "failing",
    "http": null,
    "error": "SSLCertVerificationError",
